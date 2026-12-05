@@ -6,7 +6,7 @@ import json, os, time, random, pathlib
 import radar  # fetch, parse, url_for
 
 DIR = pathlib.Path(__file__).resolve().parent
-plz, km, mx = os.environ.get("RADAR_PLZ", "16515"), os.environ.get("RADAR_KM", "50"), os.environ.get("RADAR_MAX", "50")
+plz, km, mx = os.environ.get("RADAR_PLZ", "16775"), os.environ.get("RADAR_KM", "50"), os.environ.get("RADAR_MAX", "50")
 mats = json.loads((DIR / "materialien.json").read_text(encoding="utf-8"))
 out = {"v": 2, "stand": time.strftime("%d.%m. %H:%M", time.localtime()), "ort": f"PLZ {plz} +{km} km", "max": int(mx), "suchen": {}}
 fehler = 0
