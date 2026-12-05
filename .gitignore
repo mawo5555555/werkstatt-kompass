@@ -1,0 +1,6 @@
+radar-dienst/gesehen.json
+radar-dienst/radar.log
+radar-dienst/config.json
+radar-dienst/profile.json
+radar-dienst/__pycache__/
+.DS_Store

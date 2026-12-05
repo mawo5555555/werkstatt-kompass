@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1d20"><title>Werkstatt-Kompass</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#16181b;--panel:#22252a;--panel2:#2b2f35;--line:#3a3f46;--txt:#ece6dc;--mut:#9a948a;--acc:#f08a24;--honey:#d9a441;--ok:#7fbf5a;--bad:#e05a47;--bp:#1d3a5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 "SF Pro Text",-apple-system,system-ui,sans-serif;color:var(--txt);background:var(--bg);min-height:100vh;padding:0 0 110px}
+body:before{content:"";position:fixed;inset:0;z-index:-1;opacity:.5;background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 9px),
+ radial-gradient(800px 400px at 0% 0%,rgba(240,138,36,.12),transparent 60%),
+ radial-gradient(700px 500px at 100% 100%,rgba(29,58,92,.35),transparent 60%)}
+header{position:relative;padding:22px 18px 18px;background:
+ linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55)),
+ repeating-linear-gradient(8deg,#6b4a2b 0 3px,#7a5532 3px 7px,#5e4126 7px 9px,#835c37 9px 15px);
+ border-bottom:4px solid var(--acc);overflow:hidden}
+header:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 120% at 80% 50%,rgba(0,0,0,.0),rgba(0,0,0,.35))}
+header *{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:34px;height:34px}
+h1{font:800 24px/1 "SF Pro Display",system-ui;letter-spacing:.5px;margin:0;text-transform:uppercase}
+h1 small{display:block;font:600 11px/1.4 system-ui;letter-spacing:3px;color:var(--honey);margin-top:3px}
+.ver{position:absolute;right:14px;top:16px;font:600 11px monospace;color:#1b1d20;background:var(--honey);border-radius:6px;padding:3px 7px;cursor:pointer}
+.gruss{margin-top:12px;font-size:14px;color:#e8dccb}
+main{padding:0 14px;max-width:760px;margin:auto}
+h2{font:800 13px system-ui;letter-spacing:2.5px;text-transform:uppercase;color:var(--honey);margin:22px 4px 8px;display:flex;align-items:center;gap:8px}
+h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.25);animation:in .55s cubic-bezier(.2,.8,.2,1) both;position:relative}
+.card.bp{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/20px 20px,var(--bp);border-color:#3a6a9c}
+.card.bp b,.card.bp .big{color:#cfe4ff}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.kpi{font:800 30px/1 "SF Pro Display",system-ui;color:var(--acc)}.kpi.ok{color:var(--ok)}
+.lbl{font:600 11px system-ui;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.mut{color:var(--mut);font-size:13px}.big{font:800 28px/1.1 system-ui;color:var(--acc)}
+input,select,textarea{width:100%;background:#15171a;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font:inherit;margin:4px 0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+button{background:var(--acc);color:#1b1205;border:0;border-radius:10px;padding:12px 16px;font:700 15px system-ui;cursor:pointer;transition:transform .12s,filter .2s;box-shadow:0 3px 0 #a85a10}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #a85a10}
+button.g{background:var(--panel2);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+button.x{background:none;box-shadow:none;color:var(--mut);padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;background:#1c1f23;transition:all .2s}
+.chip:hover,.chip.on{border-color:var(--acc);color:var(--acc)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}.item:last-child{border:0}
+.saw{height:10px;border-radius:5px;background:#15171a;overflow:hidden;position:relative}
+.saw i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--acc) 0 8px,var(--honey) 8px 16px);background-size:22px 22px;animation:saw 1s linear infinite;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes saw{to{background-position:22px 0}}
+.amp{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle;box-shadow:0 0 10px currentColor}
+.wx{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.wx div{min-width:62px;text-align:center;background:#15171a;border-radius:10px;padding:8px 4px;border:1px solid var(--line)}
+.wx .good{border-color:var(--ok)}.wx b{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px dashed var(--line);text-align:left}th{color:var(--honey);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+details{margin:6px 0}summary{cursor:pointer;font-weight:700;padding:6px 0}
+label.ck{display:flex;gap:10px;align-items:center;padding:6px 0}label.ck input{width:22px;height:22px;accent-color:var(--acc)}
+nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:18px;background:rgba(27,29,32,.88);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.6);max-width:96vw}
+nav button{background:none;box-shadow:none;color:var(--mut);padding:8px clamp(4px,1.6vw,10px);min-width:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;font:600 10px system-ui;gap:3px}
+nav button.on{background:var(--acc);color:#1b1205}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+section{display:none}section.on{display:block}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:var(--honey);color:#1b1205;font-weight:700;padding:10px 16px;border-radius:10px;transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:9}
+.toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+
+.mas{columns:2 160px;column-gap:10px}.pin{break-inside:avoid;margin:0 0 10px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer;animation:in .5s both;transition:transform .2s}.pin:active{transform:scale(.97)}
+.pin .art{position:relative}.pin .art svg{display:block;width:100%;height:auto}.pin .art img{display:block;width:100%}
+.pin .t{padding:9px 11px 11px}.pin .t b{display:block;font-size:15px;line-height:1.25}.pin .meta{font-size:12px;color:var(--mut);margin-top:4px}
+.pin .save{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-size:17px;box-shadow:none;padding:0;color:#fff}
+.pin .save.on{background:var(--acc)}
+.badge{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.5px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;border-top:3px solid var(--acc);animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet .in{padding:16px}.hero{font:800 26px/1.15 system-ui;margin:4px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.facts b{display:block;color:var(--acc);font-size:16px}
+.sub{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0;padding-bottom:4px}.sub .chip{white-space:nowrap}
+.search{position:relative}.search input{padding-left:40px;font-size:17px;border-radius:14px}.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;stroke:var(--mut);fill:none;stroke-width:2}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.board{border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer}.board .m{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;height:110px;gap:2px}.board .m>*{overflow:hidden;background:#111}.board .m>*:first-child{grid-row:span 2}.board .m svg,.board .m img{width:100%;height:100%;object-fit:cover;display:block}.board .t{padding:8px 10px;font-weight:700}
+</style></head><body>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#f08a24" stroke-width="3"/><path d="M20 6l4 14-4 14-4-14z" fill="#d9a441"/><circle cx="20" cy="20" r="3" fill="#1b1d20"/></svg>
+ <h1>Werkstatt-Kompass<small>PLANEN · FINDEN · BAUEN</small></h1></div>
+ <span class="ver" id="ver" title="Logbuch öffnen">v0.5.0</span>
+ <div class="gruss" id="gruss"></div>
+</header>
+<main>
+
+<!-- ENTDECKEN -->
+<section id="s-ent" class="on">
+ <div class="search" style="margin-top:14px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="q" placeholder="Was willst du bauen? z. B. Steg, Bank, Paletten" oninput="feed()"></div>
+ <div class="sub" id="fKat"></div>
+ <div id="meineThemen" style="margin-top:8px;font-size:13px"></div>
+ <div class="card" style="margin-top:12px;background:linear-gradient(135deg,#3a2612,#22252a)"><b>🔎 Fund gemacht – was baue ich daraus?</b><div class="mut">Tippe, was du günstig bekommen hast oder rumliegt.</div><div class="chips" id="funde"></div></div>
+ <h2 id="feedTitel">Für dich</h2><div class="mas" id="feed"></div>
+</section>
+<!-- PINNWAND -->
+<section id="s-pins">
+ <h2>Meine Pinnwände</h2><div class="boards" id="boards"></div>
+ <h2>Eigene Idee pinnen</h2>
+ <div class="card"><div class="mut">Gefunden bei Pinterest, YouTube, Instagram, im Baumarkt oder beim Nachbarn? Link, Foto oder beides. Tipp: Auf Android in jeder App „Teilen → Werkstatt-Kompass“.</div>
+  <input id="pinT" placeholder="Titel, z. B. Gartenbank aus Bohlen"><input id="pinU" placeholder="Link (optional)" inputmode="url">
+  <textarea id="pinN" rows="2" placeholder="Notiz: Maße, was gefällt mir daran?"></textarea>
+  <div class="row"><label class="chip" style="text-align:center">📷 Foto<input id="pinF" type="file" accept="image/*" capture="environment" hidden onchange="pinFoto(this)"></label><select id="pinB"></select></div>
+  <img id="pinPrev" style="display:none;width:100%;border-radius:12px;margin:6px 0">
+  <button onclick="pinAdd()">Pinnen</button></div>
+ <h2 id="boardTitel">Alle Pins</h2><div class="mas" id="pinList"></div>
+</section>
+<!-- WERKZEUGKISTE -->
+<section id="s-werk">
+ <h2>Werkzeugkiste</h2>
+ <div class="grid">
+  <div class="card" onclick="go('home')"><div class="kpi">☀️</div><b>Werkbank</b><div class="mut">Wetterfenster, Zähler</div></div>
+  <div class="card" onclick="go('plan')"><div class="kpi">📐</div><b>Planer</b><div class="mut">Terrasse, Zaun, Teich</div></div>
+  <div class="card" onclick="go('jagd')"><div class="kpi">🎯</div><b>Kleinanzeigen</b><div class="mut">Suchprofile, Fairpreis</div></div>
+  <div class="card" onclick="go('lager')"><div class="kpi">🪵</div><b>Lager</b><div class="mut">Restholz, Maschinen</div></div>
+  <div class="card" onclick="go('wissen')"><div class="kpi">📖</div><b>Wissen</b><div class="mut">Holzarten, Genehmigung</div></div>
+ </div>
+</section>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div id="sheetIn"></div></div>
+<!-- WERKBANK -->
+<section id="s-home">
+ <h2>Heute an der Werkbank</h2>
+ <div class="grid">
+  <div class="card"><div class="kpi" id="kAkt">0</div><div class="lbl">Aktive Projekte</div></div>
+  <div class="card"><div class="kpi ok" id="kGes">0 €</div><div class="lbl">Gespart durch Gebrauchtkauf</div></div>
+  <div class="card"><div class="kpi" id="kWart">0</div><div class="lbl">Wartung fällig</div></div>
+  <div class="card"><div class="kpi" id="kLag">0</div><div class="lbl">Teile im Restlager</div></div>
+ </div>
+ <h2>Wetterfenster Außenarbeit</h2>
+ <div class="card"><div id="wx" class="wx"><span class="mut">Lade Wetter…</span></div>
+  <div class="mut" style="margin-top:8px">Grün = trocken, 8–28 °C, wenig Wind: gut für Ölen, Lasieren, Beton. <span id="wxOrt"></span></div></div>
+ <h2>Laufende Projekte</h2><div id="homeProj"></div>
+</section>
+
+<!-- PROJEKTE -->
+<section id="s-proj">
+ <h2>Neues Projekt</h2>
+ <div class="card"><input id="pName" placeholder="z. B. Teich-Steg aus Lärche">
+  <div class="row"><select id="pTyp"></select><input id="pBudget" type="number" inputmode="decimal" placeholder="Budget €"></div>
+  <button onclick="projAdd()">Projekt anlegen</button></div>
+ <div id="projList"></div>
+ <h2>Ideenkiste</h2>
+ <div class="card"><div class="row"><input id="iTxt" placeholder="Idee (Diktat über Tastatur-Mikrofon)"><button style="flex:0" onclick="ideeAdd()">+</button></div>
+  <div class="chips" id="inspo"></div><div id="ideenList" style="margin-top:8px"></div></div>
+</section>
+
+<!-- PLANER -->
+<section id="s-plan">
+ <h2>Terrasse</h2>
+ <div class="card bp"><b>Dielen · Unterkonstruktion · Schrauben</b>
+  <div class="row"><input id="tL" type="number" inputmode="decimal" placeholder="Länge m (Dielenrichtung)"><input id="tB" type="number" inputmode="decimal" placeholder="Breite m"></div>
+  <div class="row"><input id="tD" type="number" value="145" placeholder="Dielenbreite mm"><input id="tF" type="number" value="7" placeholder="Fuge mm"></div>
+  <div class="row"><input id="tDl" type="number" value="4" placeholder="Dielenlänge m"><select id="tUa"><option value="40">UK 40 cm (Standard)</option><option value="45">UK 45 cm (Diele 21–28 mm)</option><option value="50">UK 50 cm (Laubholz)</option><option value="60">UK 60 cm (Nadelholz dick)</option></select></div>
+  <div class="row"><select id="tV"><option value="5">Verschnitt 5 % einfach</option><option value="10" selected>10 % Standard</option><option value="15">15 % diagonal/komplex</option></select><select id="tH"></select></div>
+  <button onclick="calcTerr()">Stückliste berechnen</button><div id="tOut"></div></div>
+ <h2>Zaun</h2>
+ <div class="card bp"><div class="row"><input id="zL" type="number" placeholder="Zaunlänge m"><input id="zF" type="number" value="1.8" placeholder="Feldbreite m"></div>
+  <div class="row"><input id="zT" type="number" value="0" placeholder="Tore"><select id="zFu"><option value="0.072">Punktfundament 30×30×80 cm</option><option value="0">Einschlaghülse</option></select></div>
+  <button onclick="calcZaun()">Berechnen</button><div id="zOut"></div></div>
+ <h2>Teich</h2>
+ <div class="card bp"><div class="row"><input id="kL" type="number" placeholder="Länge m"><input id="kB" type="number" placeholder="Breite m"><input id="kT" type="number" placeholder="max. Tiefe m"></div>
+  <div class="row"><input id="kR" type="number" value="0.5" placeholder="Rand je Seite m"><span class="mut">Rand je Seite</span></div>
+  <button onclick="calcTeich()">Berechnen</button><div id="kOut"></div></div>
+ <h2>Holzvolumen</h2>
+ <div class="card bp"><div class="row"><input id="hL" type="number" placeholder="L cm"><input id="hB" type="number" placeholder="B cm"><input id="hS" type="number" placeholder="S cm"><input id="hN" type="number" value="1" placeholder="Stk"></div>
+  <div class="row"><input id="hP" type="number" placeholder="€ pro m³ (eigener Preis)"><button onclick="calcHolz()">Rechnen</button></div><div id="hOut"></div></div>
+ <p class="mut">Faustwerte aus RECHERCHE.md (sanier.de, Herstellerdatenblätter). Herstellerangaben der Diele haben Vorrang.</p>
+</section>
+
+<!-- JAGD -->
+<section id="s-jagd">
+ <h2>Kleinanzeigen-Jäger</h2>
+ <div class="card"><input id="rQ" placeholder="Was suchst du? z. B. Lärche Bohlen">
+  <div class="row"><input id="rMin" type="number" placeholder="min €"><input id="rMax" type="number" placeholder="max €"></div>
+  <div class="row"><input id="rPlz" inputmode="numeric" placeholder="PLZ (optional)" ><select id="rKm"><option value="">Umkreis</option><option>10</option><option>20</option><option>50</option><option>100</option></select></div>
+  <button onclick="radarAdd()">Suchprofil speichern</button>
+  <div class="chips" id="radarVorschlag"></div></div>
+ <div class="card" id="radarList"></div>
+ <div class="card"><b>Push bei neuen Anzeigen</b><div class="mut">Suchprofile exportieren und als <code>profile.json</code> in den Ordner <code>radar-dienst</code> legen – der Dienst prüft alle 15 Min. und meldet Neues per ntfy-App aufs Handy.</div>
+  <button class="g" style="margin-top:8px" onclick="radarExport()">Für Radar-Dienst exportieren</button></div>
+ <h2>Fairpreis-Ampel</h2>
+ <div class="card"><div class="row"><input id="fNeu" type="number" placeholder="Neupreis €"><input id="fAng" type="number" placeholder="Angebot €"></div>
+  <div class="row"><select id="fZu"><option value="0.55">Zustand: sehr gut</option><option value="0.45" selected>gut, normale Spuren</option><option value="0.3">abgenutzt / Mängel</option></select><button onclick="fair()">Prüfen</button></div><div id="fOut"></div>
+  <label class="ck"><input type="checkbox" id="fBuy"> Gekauft – Ersparnis zum Zähler</label></div>
+ <h2>Vor Ort prüfen</h2>
+ <div class="card"><select id="pruefSel" onchange="pruefR()"></select><div id="pruefList"></div></div>
+ <h2>Betrugs-Check</h2>
+ <div class="card" id="betrug"></div>
+</section>
+
+<!-- LAGER -->
+<section id="s-lager">
+ <h2>Restholz-Lager</h2>
+ <div class="card"><div class="row"><select id="lArt"></select><input id="lAnz" type="number" value="1" placeholder="Stk"></div>
+  <div class="row"><input id="lL" type="number" placeholder="Länge cm"><input id="lB" type="number" placeholder="Breite mm"><input id="lS" type="number" placeholder="Stärke mm"></div>
+  <div class="row"><input id="lF" type="number" placeholder="Feuchte % (optional)"><input id="lOrt" placeholder="Ort (Schuppen links)"></div>
+  <button onclick="lagerAdd()">Einlagern</button></div>
+ <div class="card"><b>Passt aus dem Lager?</b><div class="row"><input id="sL" type="number" placeholder="brauche Länge cm"><input id="sS" type="number" placeholder="min. Stärke mm"><button style="flex:0" onclick="lagerR()">Suchen</button></div><div id="lagerList"></div></div>
+ <h2>Werkzeug & Wartung</h2>
+ <div class="card"><div class="row"><input id="mName" placeholder="z. B. Tischkreissäge"><input id="mTage" type="number" placeholder="alle … Tage"></div>
+  <div class="row"><input id="mNeu" type="number" placeholder="Neupreis €"><input id="mGez" type="number" placeholder="bezahlt €"></div>
+  <button onclick="maschAdd()">Hinzufügen</button><div id="maschList"></div></div>
+</section>
+
+<!-- WISSEN -->
+<section id="s-wissen">
+ <h2>Holzarten außen</h2>
+ <div class="card"><table id="holzTab"></table><div class="mut" style="margin-top:6px">DC = Dauerhaftigkeitsklasse (1 sehr dauerhaft … 5 nicht dauerhaft). Preise selten belegt – im Planer eigene Preise nutzen.</div></div>
+ <h2>Holzfeuchte-Assistent</h2>
+ <div class="card"><div class="row"><input id="feu" type="number" placeholder="Messwert %"><button style="flex:0" onclick="feuchte()">Bewerten</button></div><div id="feuOut"></div></div>
+ <h2>Brauche ich eine Genehmigung?</h2>
+ <div class="card">
+  <details><summary>Gartenhaus / Gewächshaus</summary><div class="mut">Brandenburg: verfahrensfrei bis 75 m³ Brutto-Rauminhalt, ohne Aufenthaltsraum und Feuerstätte (BbgBO § 61, lt. Bauhaus/t-online). Abstandsflächen und Bebauungsplan trotzdem prüfen.</div></details>
+  <details><summary>Zaun / Sichtschutz</summary><div class="mut">Keine verlässliche Pauschalregel gefunden – Höhe, Nachbarrecht (BbgNRG) und Bebauungsplan beim Bauamt erfragen.</div></details>
+  <details><summary>Teich</summary><div class="mut">Ungeklärt (unbestätigt). Größere Teiche/Erdaushub → Bauamt bzw. Untere Wasserbehörde fragen.</div></details>
+  <div class="mut" style="margin-top:6px">Keine Rechtsberatung. Im Zweifel formlose Anfrage ans Bauamt.</div></div>
+ <h2>Mein Ort</h2><div class="card"><div class="row"><input id="myPlz" inputmode="numeric" placeholder="Deine PLZ für Kleinanzeigen"><button style="flex:0" onclick="W('plz',$('myPlz').value.trim());toast('PLZ gespeichert')">OK</button></div></div>
+ <h2>Logbuch</h2><div class="card"><button class="g" onclick="showLog()">Logbuch anzeigen</button> <button class="g" onclick="exportData()">Daten sichern</button></div>
+</section>
+
+</main>
+<nav id="nav"></nav><div class="toast" id="toast"></div>
+
+<script>
+const VER='0.5.0';
+const S=(k,d)=>JSON.parse(localStorage.getItem('wk_'+k)||JSON.stringify(d??[])), W=(k,v)=>localStorage.setItem('wk_'+k,JSON.stringify(v));
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=id=>parseFloat(String($(id).value).replace(',','.'))||0, eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
+function log(m){const l=S('log');l.unshift(new Date().toLocaleString('de-DE')+' – '+m);W('log',l.slice(0,300))}
+window.onerror=(m,s,l)=>log('FEHLER: '+m+' (Z.'+l+')');
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function showLog(){alert('Logbuch v'+VER+'\n\n'+(S('log').slice(0,40).join('\n')||'leer'))}
+$('ver').onclick=showLog;
+function exportData(){const d={};for(const k of Object.keys(localStorage))if(k.startsWith('wk_'))d[k]=localStorage.getItem(k);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='werkstatt-kompass-'+new Date().toISOString().slice(0,10)+'.json';a.click();log('Export')}
+const hr=new Date().getHours();$('gruss').textContent=(hr<10?'Moin! Kaffee steht, Säge wartet.':hr<17?'Mahlzeit – was wird heute gebaut?':'Feierabend-Projekt? Licht an in der Werkstatt.');
+
+/* Navigation */
+const tabs=[['ent','Entdecken','<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],['pins','Pinnwand','<path d="M9 3h6l-1 6 3 3H7l3-3zM12 12v9"/>'],['proj','Projekte','<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>'],['werk','Werkzeug','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>']];
+$('nav').innerHTML=tabs.map(([k,t,s],i)=>`<button data-k="${k}" class="${i?'':'on'}"><svg viewBox="0 0 24 24">${s}</svg>${t}</button>`).join('');
+function go(k){document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));(document.querySelector(`nav button[data-k=${k}]`)||document.querySelector('nav button[data-k=werk]')).classList.add('on');$('s-'+k).classList.add('on');scrollTo({top:0,behavior:'smooth'});if(k==='home')home()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)};
+
+/* Daten */
+const HOLZ=[['Robinie','1–2','sehr hart, Spielgeräte, Pfosten','–'],['Eiche','2','Pfosten, Möbel, gerbsäurehaltig (Edelstahl!)','–'],['Lärche','3–4','Terrasse, Fassade, Steg','30–60 €/m²'],['Douglasie','3–4','Terrasse, Konstruktion','25–80 €/m²'],['Thermoholz','herstellerabh.','formstabil, spröde','ab ~50 €/m²'],['Kiefer KDI','4 (imprägn. besser)','günstige UK, Zaun','ab ~14 €/m²']];
+const ARTEN=['Terrasse','Teich','Gewächshaus','Zaun','Möbel','Werkstatt','Garten'];
+const VORL={Terrasse:['Fläche & Gefälle (2 %) messen','Unterbau / Punktfundamente','UK verlegen, ausrichten','Dielen verlegen','Kanten, Öl, Feierabendbier'],Teich:['Form & Tiefenzonen planen','Aushub','Vlies + Folie','Technik/Filter','Bepflanzung & Randgestaltung'],Gewächshaus:['Standort/Sonne','Fundament/Sockel','Aufbau Rahmen','Verglasung','Regenwasser & Beete'],Zaun:['Grenze klären / Nachbar','Pfosten setzen (80 cm frostfrei)','Felder montieren','Tor','Lasur/Öl'],Möbel:['Entwurf & Maße','Holz besorgen / Lager prüfen','Zuschnitt','Verbindungen & Verleimen','Schleifen & Oberfläche'],Werkstatt:['Platz & Abläufe','Strom/Licht','Absaugung','Werkbank','Ordnungssystem'],Garten:['Idee skizzieren','Material','Vorbereitung','Bau','Fertig & Foto']};
+const INSPO=['Steg am Teich','Outdoor-Küche','Holz flammen (Shou Sugi Ban)','Regenwasser fürs Gewächshaus','Brennholzunterstand','Pergola mit Wein','Bachlauf','Feuerstelle mit Bank','Hochbeete','Werkbank mit Lochraster','Schwedenofen-Sauna','Baumscheiben-Tisch','Insektenhotel aus Resten','Gartentor aus Altholz'];
+$('pTyp').innerHTML=ARTEN.map(a=>`<option>${a}</option>`).join('');
+$('tH').innerHTML='<option value="">Holzart (optional)</option>'+HOLZ.map(h=>`<option>${h[0]}</option>`).join('');
+$('lArt').innerHTML=HOLZ.map(h=>`<option>${h[0]}</option>`).join('')+'<option>Fichte/KVH</option><option>Platte (OSB/MPX)</option><option>Sonstiges</option>';
+$('holzTab').innerHTML='<tr><th>Holz</th><th>DC</th><th>Einsatz</th><th>Preis</th></tr>'+HOLZ.map(h=>`<tr><td><b>${h[0]}</b></td><td>${h[1]}</td><td class="mut">${h[2]}</td><td class="mut">${h[3]}</td></tr>`).join('');
+
+/* Projekte */
+function projAdd(){const nm=$('pName').value.trim();if(!nm)return toast('Name fehlt');const t=$('pTyp').value,p=S('proj');p.unshift({nm,t,b:n('pBudget'),k:0,s:VORL[t].map(x=>({x,d:0})),c:Date.now()});W('proj',p);log('Projekt: '+nm);$('pName').value='';$('pBudget').value='';toast('Projekt angelegt');projR()}
+function projCard(o,i,mini){const d=o.s.filter(s=>s.d).length,pc=Math.round(d/o.s.length*100);
+ return`<div class="card"><div class="item" style="border:0;padding-top:0"><b style="font-size:17px">${esc(o.nm)}</b><span class="chip">${o.t}</span></div>
+ <div class="saw"><i style="width:${pc}%"></i></div><div class="mut" style="margin-top:6px">${pc} % · ${d}/${o.s.length} Schritte${o.b?` · ${eur(o.k)} von ${eur(o.b)}${o.k>o.b?' <b style="color:var(--bad)">über Budget</b>':''}`:''}</div>
+ ${mini?'':o.s.map((s,j)=>`<label class="ck"><input type="checkbox" ${s.d?'checked':''} onchange="projS(${i},${j})"><span style="${s.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(s.x)}</span></label>`).join('')+
+ `<div class="row"><input type="number" placeholder="Ausgabe +€" id="ka${i}"><button class="g" onclick="projK(${i})">Buchen</button></div>
+ <div class="row"><button class="g" onclick="jagdFor('${o.t}')">Material suchen</button><button class="x" style="flex:0" onclick="projDel(${i})">Löschen</button></div>`}</div>`}
+function projR(){const p=S('proj');$('projList').innerHTML=p.length?p.map((o,i)=>projCard(o,i)).join(''):'<div class="card mut">Noch kein Projekt – jede Art bringt passende Arbeitsschritte mit.</div>'}
+function projS(i,j){const p=S('proj');p[i].s[j].d=!p[i].s[j].d;W('proj',p);if(p[i].s.every(s=>s.d)){toast('🎉 Projekt fertig – Foto machen!');log('Fertig: '+p[i].nm)}projR()}
+function projK(i){const v=n('ka'+i);if(!v)return;const p=S('proj');p[i].k+=v;W('proj',p);log('Ausgabe '+v+' € '+p[i].nm);projR()}
+function projDel(i){const p=S('proj');if(!confirm('„'+p[i].nm+'“ löschen?'))return;log('Gelöscht: '+p[i].nm);p.splice(i,1);W('proj',p);projR()}
+$('inspo').innerHTML=INSPO.map(t=>`<span class="chip" onclick="ideeAdd('${t}')">+ ${t}</span>`).join('');
+function ideeAdd(t){t=t||$('iTxt').value.trim();if(!t)return;const l=S('ideen');l.unshift({t,d:new Date().toLocaleDateString('de-DE')});W('ideen',l);$('iTxt').value='';log('Idee: '+t);toast('Idee gemerkt');ideenR()}
+function ideenR(){const l=S('ideen');$('ideenList').innerHTML=l.map((o,i)=>`<div class="item"><span>💡 ${esc(o.t)} <span class="mut">${o.d}</span></span><span style="white-space:nowrap"><button class="g" onclick="ideeProj(${i})">→ Projekt</button><button class="x" onclick="ideeDel(${i})">✕</button></span></div>`).join('')}
+function ideeProj(i){$('pName').value=S('ideen')[i].t;$('pName').focus()}
+function ideeDel(i){const l=S('ideen');l.splice(i,1);W('ideen',l);ideenR()}
+
+/* Planer */
+const out=(id,h)=>$(id).innerHTML=`<div style="margin-top:12px;animation:in .4s both">${h}</div>`;
+function calcTerr(){const L=n('tL'),B=n('tB'),d=n('tD'),f=n('tF'),dl=n('tDl')||4,ua=+$('tUa').value/100,v=+$('tV').value/100;if(!L||!B)return toast('Länge und Breite eingeben');
+ const m2=L*B,lfm=1000/(d+f)*m2*(1+v),stk=Math.ceil(lfm/dl),reihen=Math.ceil(B*1000/(d+f)),uk=Math.ceil(B/ua)+1,ukl=uk*L*(1+v),schr=Math.ceil(reihen*uk*2*1.05);
+ out('tOut',`<div class="big">${stk} Dielen à ${dl} m</div><table><tr><td>Fläche</td><td>${m2.toFixed(1)} m²</td></tr><tr><td>Dielen</td><td>${lfm.toFixed(0)} lfm inkl. ${v*100} %</td></tr><tr><td>Reihen</td><td>${reihen}</td></tr><tr><td>Unterkonstruktion</td><td>${uk} Balken quer · ${ukl.toFixed(0)} lfm</td></tr><tr><td>Schrauben (2 je Kreuzung)</td><td>≈ ${schr} Stk · Edelstahl A2/A4</td></tr></table>
+ <div class="mut">Gefälle 1–2 % in Dielenrichtung. Verlegefeuchte 16–18 %.</div>`);log('Terrasse '+m2.toFixed(1)+' m²')}
+function calcZaun(){const L=n('zL'),F=n('zF')||1.8,T=n('zT'),fu=+$('zFu').value;if(!L)return toast('Zaunlänge fehlt');const fe=Math.ceil(L/F),pf=fe+1+T;
+ out('zOut',`<div class="big">${fe} Felder · ${pf} Pfosten</div><div class="mut">${fu?`Beton ≈ ${(pf*fu).toFixed(2)} m³ (${Math.ceil(pf*fu*1000/12)} Sack à 25 kg Fertigbeton, grob)`:'Einschlaghülsen: nur bei steinfreiem Boden'} · Frostfrei ~80 cm, Tor-/Eckpfosten tiefer.</div>`)}
+function calcTeich(){const L=n('kL'),B=n('kB'),T=n('kT'),R=n('kR');if(!L||!B||!T)return toast('Maße fehlen');const fl=L+2*T+2*R,fb=B+2*T+2*R,vol=L*B*T*0.5*1000;
+ out('kOut',`<div class="big">Folie ${fl.toFixed(1)} × ${fb.toFixed(1)} m</div><div class="mut">${(fl*fb).toFixed(0)} m² Folie + gleiche Fläche Vlies · ≈ ${Math.round(vol).toLocaleString('de-DE')} l Wasser (Mulde, Faktor 0,5 – grob)</div>`)}
+function calcHolz(){const v=n('hL')*n('hB')*n('hS')/1e6*(n('hN')||1),p=n('hP');out('hOut',`<div class="big">${v.toFixed(3)} m³</div><div class="mut">${p?'≈ '+eur(v*p):'Preis/m³ eintragen für Kosten'}</div>`)}
+
+/* Jäger */
+const VORSCHL=['Lärche Bohlen','Douglasie','Gebrauchter Zaun','Doppelstabmatten','Terrassendielen','Teichfolie','Gewächshaus','Pflastersteine','Altholz Balken','Eichenbohlen','Tischkreissäge','Abricht Dickenhobel','Bandsäge','Absauganlage','Holz zu verschenken','Gabionen'];
+$('radarVorschlag').innerHTML=VORSCHL.map(t=>`<span class="chip" onclick="$('rQ').value='${t}'">${t}</span>`).join('');
+/* getestet 05.12.2026: Suchformular-URL leitet korrekt auf PLZ+Umkreis+Preis+neueste um */
+function kaUrl(o){const p=new URLSearchParams({keywords:o.q.trim(),sortingField:'SORTING_DATE'});if(o.plz)p.set('locationStr',o.plz);if(o.plz&&o.km)p.set('radius',o.km);if(o.min)p.set('minPrice',o.min);if(o.max)p.set('maxPrice',o.max);
+ return 'https://www.kleinanzeigen.de/s-suchanfrage.html?'+p}
+function radarAdd(){const q=$('rQ').value.trim();if(!q)return toast('Suchbegriff fehlt');const l=S('radar');l.unshift({q,min:$('rMin').value,max:$('rMax').value,plz:$('rPlz').value.trim(),km:$('rKm').value});W('radar',l);log('Suchprofil: '+q);$('rQ').value='';toast('Suchprofil gespeichert');radarR()}
+function jagdFor(t){const m={Terrasse:'Terrassendielen',Teich:'Teichfolie',Gewächshaus:'Gewächshaus',Zaun:'Gebrauchter Zaun',Möbel:'Eichenbohlen',Werkstatt:'Werkbank',Garten:'Hochbeet'};go('jagd');$('rQ').value=m[t]||t;$('rQ').focus()}
+function radarR(){const l=S('radar');$('radarList').innerHTML='<b>Meine Suchprofile</b> <span class="mut">· öffnet neueste Anzeigen zuerst</span>'+(l.length?l.map((o,i)=>`<div class="item"><span><b>${esc(o.q)}</b><br><span class="mut">${o.min||o.max?(o.min||0)+'–'+(o.max||'∞')+' €':'jeder Preis'}${o.plz?' · '+esc(o.plz)+(o.km?' +'+o.km+' km':''):''}</span></span><span style="white-space:nowrap"><a href="${kaUrl(o)}" target="_blank" rel="noopener"><button>Öffnen</button></a><button class="x" onclick="radarDel(${i})">✕</button></span></div>`).join(''):'<div class="mut" style="margin-top:6px">Noch keins – nimm einen Vorschlag oben.</div>')+'<div class="mut" style="margin-top:8px">Tipp: Die Suche zusätzlich in der Kleinanzeigen-App als „Suchauftrag“ speichern, dann kommt dort eine Push-Meldung.</div>'}
+function radarExport(){const l=S('radar');if(!l.length)return toast('Erst Suchprofil anlegen');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(l,null,1)],{type:'application/json'}));a.download='profile.json';a.click();log('Radar-Export '+l.length)}
+function radarDel(i){const l=S('radar');l.splice(i,1);W('radar',l);radarR()}
+function fair(){const ne=n('fNeu'),an=n('fAng'),z=+$('fZu').value;if(!ne||!an)return toast('Beide Preise eingeben');const fairP=ne*z,r=an/fairP;
+ const [c,t]=r<=0.85?['var(--ok)','Schnäppchen – zuschlagen (Zustand prüfen!)']:r<=1.1?['var(--honey)','fairer Preis – leicht verhandeln']:['var(--bad)','zu teuer – verhandeln oder weitersuchen'];
+ out('fOut',`<div style="font-size:18px;font-weight:700"><span class="amp" style="color:${c};background:${c}"></span>${t}</div><div class="mut">Richtwert ≈ ${eur(fairP)} · Ersparnis zu neu ${eur(ne-an)} · Faustformel, unbestätigt</div>`);
+ if($('fBuy').checked){W('gespart',S('gespart',0)+(ne-an));$('fBuy').checked=false;toast('+'+eur(ne-an)+' gespart');log('Gespart '+(ne-an))}}
+const PRUEF={'Tischkreissäge':['Sägeblatt-Lauf: Höhenschlag / Lagergeräusch','Parallelanschlag klemmt rechtwinklig?','Spaltkeil + Schutzhaube vorhanden','Motor anlaufen lassen, Bremse (falls vorhanden)','Tisch eben, kein Rost/Riss','Typenschild, 230/400 V passend?'],'Hobelmaschine':['Messer & Messerwelle: Ausbrüche?','Tische plan (Lineal)','Vorschub Dickte gleichmäßig','Absaugstutzen, Späneauswurf','Kabel, Schalter, Not-Aus'],'Bandsäge':['Rollen-Beläge rissig?','Bandführung/Lager','Tisch kippbar, Anschlag','Bremse/Laufgeräusch'],'Holz/Bohlen':['Feuchte messen (Messgerät mitnehmen)','Risse, Drehwuchs, Verzug','Fäulnis/Pilz, Insektenlöcher','Nägel/Metall in Altholz (Detektor)','Länge & Menge nachmessen','Transport: Anhänger, Spanngurte'],'Zaun/Matten':['Pfosten & Befestigung dabei?','Verzinkung/Rost','Maße & Feldanzahl','Abbau selbst? Werkzeug mitnehmen']};
+$('pruefSel').innerHTML=Object.keys(PRUEF).map(k=>`<option>${k}</option>`).join('');
+function pruefR(){$('pruefList').innerHTML=PRUEF[$('pruefSel').value].map(t=>`<label class="ck"><input type="checkbox"><span>${t}</span></label>`).join('')}
+$('betrug').innerHTML=['Nur Barzahlung bei Abholung – keine Vorkasse für Großteile','Kein PayPal „Freunde & Familie“','„Sicher bezahlen“ nur direkt in der App, keine Links per Mail/SMS','Geänderte Bankdaten im Chat = Alarm','Überzahlung / Scheck / Western Union = Betrug','Maschine vor Ort laufen sehen'].map(t=>`<label class="ck"><input type="checkbox"><span>${t}</span></label>`).join('')+'<div class="mut">Quelle: Verbraucherzentrale (siehe RECHERCHE.md)</div>';
+
+/* Lager */
+function lagerAdd(){const L=n('lL');if(!L)return toast('Länge fehlt');const l=S('lager');l.push({a:$('lArt').value,L,B:n('lB'),St:n('lS'),N:n('lAnz')||1,F:n('lF'),o:$('lOrt').value});W('lager',l);log('Lager: '+$('lArt').value+' '+L+' cm');['lL','lB','lS','lF'].forEach(x=>$(x).value='');toast('Eingelagert');lagerR()}
+function lagerR(){const sl=n('sL'),ss=n('sS'),l=S('lager');const r=l.map((o,i)=>({...o,i})).filter(o=>(!sl||o.L>=sl)&&(!ss||o.St>=ss)).sort((a,b)=>a.L-b.L);
+ $('lagerList').innerHTML=(sl||ss?`<div class="mut" style="margin:6px 0">${r.length} passende Teile (kürzeste zuerst = wenig Verschnitt)</div>`:'')+(r.map(o=>`<div class="item"><span><b>${o.N}× ${esc(o.a)}</b> ${o.L} cm${o.B?' · '+o.B+'×'+o.St+' mm':''}<br><span class="mut">${o.F?(o.F>20?'⚠️ ':'')+o.F+' % · ':''}${esc(o.o)}</span></span><button class="x" onclick="lagerDel(${o.i})">✕</button></div>`).join('')||'<div class="mut">Leer – Reste eintragen, bevor neu gekauft wird.</div>')}
+function lagerDel(i){const l=S('lager');if(l[i].N>1)l[i].N--;else l.splice(i,1);W('lager',l);lagerR()}
+function maschAdd(){const nm=$('mName').value.trim();if(!nm)return;const l=S('masch'),ne=n('mNeu'),gz=n('mGez');l.push({nm,t:n('mTage')||90,last:Date.now()});W('masch',l);if(ne&&gz&&ne>gz){W('gespart',S('gespart',0)+ne-gz);toast('+'+eur(ne-gz)+' gespart')}log('Maschine: '+nm);['mName','mTage','mNeu','mGez'].forEach(x=>$(x).value='');maschR()}
+const rest=o=>Math.round(o.t-(Date.now()-o.last)/864e5);
+function maschR(){const l=S('masch');$('maschList').innerHTML=l.map((o,i)=>{const r=rest(o),c=r<0?'var(--bad)':r<14?'var(--honey)':'var(--ok)';return`<div class="item"><span><span class="amp" style="color:${c};background:${c}"></span>${esc(o.nm)}<br><span class="mut">${r<0?'überfällig seit '+(-r)+' Tagen':'in '+r+' Tagen'}</span></span><span style="white-space:nowrap"><button class="g" onclick="maschDone(${i})">✓ Gewartet</button><button class="x" onclick="maschDel(${i})">✕</button></span></div>`}).join('')}
+function maschDone(i){const l=S('masch');l[i].last=Date.now();W('masch',l);log('Wartung: '+l[i].nm);toast('Wartung eingetragen');maschR()}
+function maschDel(i){const l=S('masch');l.splice(i,1);W('masch',l);maschR()}
+
+/* Wissen */
+function feuchte(){const f=n('feu');if(!f)return;const [c,t]=f<10?['var(--honey)','sehr trocken – Innenmöbel ok; außen quillt es noch, Fugen etwas enger']:f<=18?['var(--ok)','ideal für Außenverlegung (16–18 %)']:f<=20?['var(--honey)','grenzwertig – Fugen großzügig, gut belüften']:['var(--bad)','zu nass (>20 %) – Fäulnisgefahr, erst trocknen lassen'];out('feuOut',`<div style="font-weight:700"><span class="amp" style="color:${c};background:${c}"></span>${t}</div>`)}
+
+/* Werkbank */
+function count(el,to,fmt){const t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:900;(function f(t){const k=d?Math.min(1,(t-t0)/d):1;el.textContent=fmt(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+function home(){const p=S('proj'),akt=p.filter(o=>!o.s.every(s=>s.d));count($('kAkt'),akt.length,Math.round);count($('kGes'),S('gespart',0),eur);count($('kWart'),S('masch').filter(o=>rest(o)<0).length,Math.round);count($('kLag'),S('lager').reduce((a,o)=>a+o.N,0),Math.round);
+ $('homeProj').innerHTML=akt.length?akt.slice(0,3).map(o=>projCard(o,p.indexOf(o),1)).join(''):'<div class="card mut">Kein laufendes Projekt. <button class="g" onclick="go(\'proj\')">Projekt starten</button></div>'}
+async function wetter(){const show=(lat,lon,ort)=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max&timezone=Europe%2FBerlin&forecast_days=7`).then(r=>r.json()).then(j=>{const D=j.daily;$('wx').innerHTML=D.time.map((t,i)=>{const T=D.temperature_2m_max[i],R=D.precipitation_sum[i],Wd=D.wind_speed_10m_max[i],g=R<0.5&&T>=8&&T<=28&&Wd<30;return`<div class="${g?'good':''}"><span class="mut">${new Date(t).toLocaleDateString('de-DE',{weekday:'short'})}</span><b>${Math.round(T)}°</b><span class="mut">${R.toFixed(0)} mm</span></div>`}).join('');$('wxOrt').textContent=ort}).catch(()=>{$('wx').innerHTML='<span class="mut">Wetter nicht erreichbar (offline?)</span>'});
+ const def=()=>show(52.4,13.06,'(Standort: Brandenburg, ungefähr)');if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>show(p.coords.latitude.toFixed(2),p.coords.longitude.toFixed(2),'(dein Standort)'),def,{timeout:4000});else def()}
+
+projR();ideenR();radarR();pruefR();lagerR();maschR();home();wetter();log("Start v"+VER);if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>log("SW: "+e));
+</script><script src="ideen.js"></script></body></html>
