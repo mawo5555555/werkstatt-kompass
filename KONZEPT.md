@@ -28,3 +28,8 @@ Kern ist jetzt **Entdecken + Pinnwand** (Pinterest-artig), Werkzeuge sind nur no
 - Pinnwände + eigene Pins (Foto/Link); Android: aus Pinterest/YouTube/Kleinanzeigen "Teilen → Werkstatt-Kompass".
 - Idee merken → Kleinanzeigen-Suchprofile fürs Material automatisch; Radar-Dienst schreibt treffer.json → Angebote direkt in der Idee.
 Später: Radar per GitHub Actions, mehr Ideen, Fotos Vorher/Nachher, Ideen per KI aus eigenem Foto.
+
+## Stand 06.12.2026 (vor Mac-Neustart)
+Erledigt: v0.5.0 live https://mawo5555555.github.io/werkstatt-kompass/, Material-Radar per GitHub Actions (7/12/17 Uhr) für PLZ 16775 +50 km, letzter Lauf 06.12. 00:28 ok (98 Suchen, 543 Angebote).
+Offen (nicht beauftragt): ntfy-Push einrichten, Test auf echtem Android, Stichprobe Trefferorte, mehr Ideen, Zeit/Kosten belegen.
+Laufende Prozesse: nur Vorschau-Server Port 8797 (nicht nötig). Nächster Schritt: auf Nutzer warten.
