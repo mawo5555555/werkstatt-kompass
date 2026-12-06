@@ -15,6 +15,7 @@ jobs:
         run: cd radar-dienst && python material_radar.py
       - name: Pinterest
         continue-on-error: true
+        env: {TZ: Europe/Berlin}
         run: cd radar-dienst && python pinterest_radar.py
       - name: Speichern
         run: |
