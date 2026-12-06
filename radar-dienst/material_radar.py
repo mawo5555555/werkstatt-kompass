@@ -15,6 +15,7 @@ for m in mats:
         try:
             ads = radar.parse(radar.fetch(radar.url_for({"q": m, "plz": plz, "km": km, "max": preis})))
             if typ == "gratis": ads = [a for a in ads if "verschenken" in a["preis"].lower()]
+            ads = [a for a in ads if not a["ort"][:1].isdigit() or a["ort"][:1] == plz[:1]]  # nur Region
             out["suchen"][f"{m.lower()}|{typ}"] = ads[:6]
         except Exception as e:
             fehler += 1; print("FEHLER", m, typ, e)
