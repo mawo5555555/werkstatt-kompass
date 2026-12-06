@@ -13,8 +13,11 @@ jobs:
       - name: Suchen
         env: {RADAR_PLZ: "${{ vars.RADAR_PLZ }}", RADAR_KM: "${{ vars.RADAR_KM }}", RADAR_MAX: "${{ vars.RADAR_MAX }}", TZ: Europe/Berlin}
         run: cd radar-dienst && python material_radar.py
+      - name: Pinterest
+        continue-on-error: true
+        run: cd radar-dienst && python pinterest_radar.py
       - name: Speichern
         run: |
           git config user.name "material-radar"; git config user.email "actions@users.noreply.github.com"
-          git add radar-dienst/treffer.json
+          git add radar-dienst/treffer.json radar-dienst/pins.json
           git diff --cached --quiet || (git commit -m "Material-Radar $(date +%d.%m.%H:%M)" && git push)

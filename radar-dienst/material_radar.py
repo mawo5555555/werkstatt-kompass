@@ -10,6 +10,11 @@ plz, km, mx = os.environ.get("RADAR_PLZ", "16775"), os.environ.get("RADAR_KM", "
 mats = json.loads((DIR / "materialien.json").read_text(encoding="utf-8"))
 out = {"v": 2, "stand": time.strftime("%d.%m. %H:%M", time.localtime()), "ort": f"PLZ {plz} +{km} km", "max": int(mx), "suchen": {}}
 fehler = 0
+try:  # Orts-ID für App-Links (Kleinanzeigen-App verliert sonst den Suchbegriff)
+    import urllib.request, re as _re
+    r = urllib.request.urlopen(urllib.request.Request(radar.url_for({"q": "holz", "plz": plz, "km": km}), headers={"User-Agent": radar.UA}), timeout=30)
+    mm = _re.search(r"k0l(\d+)", r.geturl()); out.update(plz=plz, lid=mm.group(1)) if mm else None
+except Exception as e: print("lid", e)
 for m in mats:
     for typ, preis in (("gratis", "0"), ("guenstig", mx)):
         try:

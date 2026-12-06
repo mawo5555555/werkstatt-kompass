@@ -34,7 +34,9 @@ const IDEEN=[
 const FUNDE=['Europaletten','Gebrauchter Zaun','Altholz','Bohlen','Baumscheibe','Natursteine','Terrassendielen','Teichfolie','IBC Container','Gabionen','Restholz','Multiplex'];
 
 /* Illustration je Motiv (eigene SVG-Kunst, keine Fremdbilder) */
-function art(o,big){const h=o.h,H=big?220:[150,190,230,170][o.id%4],c1=`hsl(${h} 45% 32%)`,c2=`hsl(${h+25} 55% 18%)`,ac=`hsl(${h} 70% 62%)`,wd='#b07a45',wd2='#8a5a30';
+function art(o,big){const f=o.t&&window.FOTOS&&FOTOS[o.id];if(!f)return artSvg(o,big);const H=big?220:[150,190,230,170][o.id%4];
+ return`<div class="foto" style="position:relative;aspect-ratio:300/${H}">${artSvg(o,big)}<img src="${f.src}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></div>`}
+function artSvg(o,big){const h=o.h,H=big?220:[150,190,230,170][o.id%4],c1=`hsl(${h} 45% 32%)`,c2=`hsl(${h+25} 55% 18%)`,ac=`hsl(${h} 70% 62%)`,wd='#b07a45',wd2='#8a5a30';
  const M={steg:`<rect x="0" y="${H*.62}" width="300" height="${H}" fill="hsl(195 50% 30%)"/><g fill="${wd}">${[0,1,2,3,4,5,6].map(i=>`<rect x="${40+i*30}" y="${H*.5}" width="26" height="10" rx="2"/>`).join('')}</g><g fill="${wd2}"><rect x="50" y="${H*.55}" width="8" height="${H*.4}"/><rect x="230" y="${H*.55}" width="8" height="${H*.4}"/></g>`,
  wasser:`${[0,1,2,3].map(i=>`<path d="M0 ${H*.4+i*22} q37 -14 75 0 t75 0 t75 0 t75 0" stroke="${ac}" stroke-width="5" fill="none" opacity="${.9-i*.2}"/>`).join('')}<circle cx="230" cy="${H*.3}" r="26" fill="#777"/>`,
  deck:`<g fill="${wd}">${[0,1,2,3,4,5].map(i=>`<rect x="20" y="${H*.35+i*14}" width="260" height="11" rx="2" opacity="${1-i*.08}"/>`).join('')}</g><rect x="20" y="${H*.35+84}" width="260" height="14" fill="${wd2}"/>`,
@@ -80,23 +82,23 @@ function grund(o){const mon=new Date().getMonth()+1;if(gratis(o).length)return'�
 function pinCard(o){return`<div class="pin" onclick="detail(${o.id})"><div class="art">${art(o)}<button class="save ${isSaved(o.id)?'on':''}" onclick="event.stopPropagation();toggleSave(${o.id},this)">${isSaved(o.id)?'★':'☆'}</button><span class="badge">${grund(o)}</span></div><div class="t"><b>${esc(o.t)}</b><div class="meta">${o.z} · ${o.e}</div></div></div>`}
 function feed(){const q=($('q').value||'').toLowerCase();let l=IDEEN.filter(o=>(fK==='Alle'||o.k===fK||(fK==='🎁 Gratis-Material'&&gratis(o).length))&&(!fFund||o.f.some(f=>f.toLowerCase().includes(fFund.toLowerCase().split(' ')[0])))&&(!q||(o.t+o.m+o.w+o.f.join(' ')+o.k).toLowerCase().includes(q)));
  l.sort((a,b)=>score(b)-score(a));$('feedTitel').textContent=fFund?`Aus „${fFund}“ kannst du bauen`:q?`Treffer für „${q}“`:fK==='Alle'?'Für dich':fK;
- $('feed').innerHTML=l.map(pinCard).join('')||'<div class="mut">Nichts gefunden – eigene Idee unter Pinnwand anlegen.</div>'}
+ pinStrip();$('feed').innerHTML=l.map(pinCard).join('')||'<div class="mut">Nichts gefunden – eigene Idee unter Pinnwand anlegen.</div>'}
 function toggleSave(id,btn){let s=saved();if(s.some(x=>x.id===id))s=s.filter(x=>x.id!==id);else{s.push({id,b:'Irgendwann'});lerne(IDEEN[id],3);autoProfile(IDEEN[id]);toast('★ Gemerkt – Kleinanzeigen-Suche läuft mit')}W('saved',s);if(btn){btn.classList.toggle('on');btn.textContent=btn.classList.contains('on')?'★':'☆'}boardsR()}
-function detail(id,nolearn){const o=IDEEN[id];if(!nolearn)lerne(o,1);$('sheetIn').innerHTML=`<div>${art(o,1)}</div><div class="in"><span class="chip">${o.k}</span> <span class="chip">${LV[o.l]}</span><div class="hero">${esc(o.t)}</div><div>${esc(o.w)}</div>
+function detail(id,nolearn){const o=IDEEN[id];if(!nolearn)lerne(o,1);$('sheetIn').innerHTML=`<div>${art(o,1)}</div>${window.FOTOS&&FOTOS[id]?`<div class="mut" style="font-size:10px;padding:3px 12px">Foto: <a href="${FOTOS[id].page}" target="_blank" rel="noopener" style="color:inherit">${esc(FOTOS[id].by)} · ${esc(FOTOS[id].lic)}</a> (Wikimedia Commons)</div>`:''}<div class="in"><span class="chip">${o.k}</span> <span class="chip">${LV[o.l]}</span><div class="hero">${esc(o.t)}</div><div>${esc(o.w)}</div>
  <div class="facts"><div><b>${o.z}</b><span class="mut">Zeit</span></div><div><b>${o.e}</b><span class="mut">Kosten ca.</span></div><div><b>${'🔨'.repeat(o.l)}</b><span class="mut">Anspruch</span></div></div>
  <h2>Material</h2><div>${esc(o.m)}</div><div class="chips">${o.f.map(f=>`<span class="chip" onclick="closeSheet();jagdFind('${f}')">🎯 ${f} gebraucht suchen</span>`).join('')}</div>
  <h2>🎯 Bei Kleinanzeigen gefunden</h2>${angebote(o)}
  <h2>Ablauf</h2>${o.s.map((x,i)=>`<div class="item"><span><b style="color:var(--acc)">${i+1}</b> &nbsp;${esc(x)}</span></div>`).join('')}
  <div class="mut" style="margin-top:8px">Beste Zeit: ${o.sa.map(m=>['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][m-1]).join(', ')} · Zeit/Kosten grob geschätzt</div>
- <div class="row" style="margin-top:14px"><button onclick="ideeStart(${id})">Als Projekt starten</button><button class="g" onclick="toggleSave(${id});detail(${id},1)">${isSaved(id)?'★ Gemerkt':'☆ Merken'}</button></div>
+ ${(()=>{const l=pinsFor(o.k,10);return`<h3 style="margin-top:14px">📌 Ideen von Pinterest</h3>${l.length?`<div class="pstrip">${l.map(pinA).join('')}</div>`:''}<a href="${pinSearch(o)}" target="_blank" rel="noopener"><button class="g">Mehr auf Pinterest suchen</button></a>`})()}<div class="row" style="margin-top:14px"><button onclick="ideeStart(${id})">Als Projekt starten</button><button class="g" onclick="toggleSave(${id});detail(${id},1)">${isSaved(id)?'★ Gemerkt':'☆ Merken'}</button></div>
  <select style="margin-top:8px" onchange="moveSave(${id},this.value)"><option value="">In Pinnwand verschieben…</option>${boardsList().map(b=>`<option>${esc(b)}</option>`).join('')}</select>
  <div class="row" style="margin-top:8px"><button class="g" onclick="lerne(IDEEN[${id}],-5);closeSheet();feed();toast('Verstanden – weniger davon')">👎 Weniger davon</button><button class="g" onclick="closeSheet();feed();intR()">Schließen</button></div></div>`;$('sheet').classList.add('on')}
 function closeSheet(){$('sheet').classList.remove('on')}
-function ideeStart(id){const o=IDEEN[id];lerne(o,5);const p=S('proj');const t=ARTEN.includes(o.k)?o.k:(o.k==='Upcycling'||o.k==='Kleinkram'?'Möbel':'Garten');p.unshift({nm:o.t,t,b:0,k:0,s:o.s.map(x=>({x,d:0})),c:Date.now()});W('proj',p);log('Projekt aus Idee: '+o.t);closeSheet();projR();go('proj');toast('Projekt angelegt – mit Ablauf')}
+function ideeStart(id){const o=IDEEN[id];lerne(o,5);const p=S('proj');const t=ARTEN.includes(o.k)?o.k:(o.k==='Upcycling'||o.k==='Kleinkram'?'Möbel':'Garten');const st=[...new Set([...o.f,...o.m.split(/,\s*/)])].filter(Boolean).map(x=>({x,d:0}));p.unshift({nm:o.t,t,b:0,k:0,st,s:o.s.map(x=>({x,d:0})),c:Date.now()});W('proj',p);log('Projekt aus Idee: '+o.t);closeSheet();projR();go('proj');toast('Projekt angelegt – mit Stückliste')}
 function jagdFind(f){go('jagd');$('rQ').value=f;$('rQ').focus()}
 
 function autoProfile(o){const l=S('radar'),plz=S('plz','');o.f.slice(0,2).forEach(f=>{if(!l.some(x=>x.q.toLowerCase()===f.toLowerCase()))l.push({q:f,plz,km:plz?'50':'',idee:o.id})});W('radar',l);radarR&&radarR()}
-let TREFFER=null;fetch('radar-dienst/treffer.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{TREFFER=j;feed()}).catch(()=>{});
+let TREFFER=null;fetch('radar-dienst/treffer.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{TREFFER=j;if(j&&j.lid&&j.plz)KA_LID[j.plz]=j.lid;feed()}).catch(()=>{});
 const hits=(f,t)=>(TREFFER&&TREFFER.suchen[f.toLowerCase()+'|'+t])||[];
 const gratis=o=>o.f.flatMap(f=>hits(f,'gratis').map(x=>({...x,f})));
 function angebote(o){if(TREFFER&&TREFFER.v===2){const g=gratis(o).slice(0,5),c=o.f.flatMap(f=>hits(f,'guenstig').filter(x=>!/verschenken/i.test(x.preis)).map(x=>({...x,f}))).slice(0,5);
@@ -123,9 +125,18 @@ function pinAdd(){let t=$('pinT').value.trim(),b=$('pinB').value;if(!t&&!$('pinU
 function pinDel(i){const p=S('pins');if(!confirm('Pin löschen?'))return;p.splice(i,1);W('pins',p);boardsR()}
 
 /* Werkzeug-Unterseiten: Rück-Leiste */
-['home','plan','jagd','lager','wissen'].forEach(k=>{const d=document.createElement('div');d.className='sub';d.innerHTML='<span class="chip" onclick="go(\'werk\')">← Werkzeugkiste</span>';$('s-'+k).prepend(d)});
+['plan'].forEach(k=>{const d=document.createElement('div');d.className='sub';d.innerHTML='<span class="chip" onclick="go(\'proj\')">← Projekte</span>';$('s-'+k).prepend(d)});
 
 /* Teilen aus anderen Apps (Android Share Target) */
 (function(){const u=new URLSearchParams(location.search);if(u.has('shared')){const txt=u.get('text')||'',url=u.get('url')||(txt.match(/https?:\/\/\S+/)||[''])[0];go('pins');$('pinT').value=u.get('title')||txt.replace(url,'').trim().slice(0,80);$('pinU').value=url;toast('Geteilt – jetzt pinnen');history.replaceState(null,'',location.pathname)}})();
 
 feed();boardsR();intR();
+
+// Pinterest: frische Pins aus öffentlichen Pinnwänden (pins.json, 3x täglich per GitHub Actions)
+var PINS=null;fetch('radar-dienst/pins.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{PINS=j;pinStrip()}).catch(()=>{});
+function pinsFor(kat,n){if(!PINS)return[];const I=INT();let l=[];Object.entries(PINS.themen).forEach(([th,v])=>{if(!kat||v.kat===kat)v.pins.forEach(p=>l.push({...p,th,kat:v.kat,sc:(I[v.kat]||0)+(I[th]||0)}))});
+ l.sort((a,b)=>kat?b.d-a.d:(b.sc-a.sc)||(b.d-a.d));return l.slice(0,n||14)}
+function pinA(p){return`<a href="${p.link}" target="_blank" rel="noopener" onclick="lerne({k:'${p.kat}',f:['${p.th}']},1);log('Pinterest: ${p.th}')"><img src="${p.img}" alt="" loading="lazy" onerror="this.parentNode.remove()"><span><span class="ptag">${esc(p.th)}</span> ${esc(p.t)}</span></a>`}
+function pinStrip(){const el=$('pinStrip');if(!el)return;const k=(typeof fK!=='undefined'&&fK!=='Alle'&&fK!=='🎁 Gratis-Material')?fK:null;const l=pinsFor(k);
+ el.innerHTML=l.length?`<h2>📌 Frisch von Pinterest <span class="mut" style="font-size:12px;font-weight:400">· ${PINS.stand}</span></h2><div class="pstrip">${l.map(pinA).join('')}</div>`:''}
+function pinSearch(o){return'https://www.pinterest.de/search/pins/?q='+encodeURIComponent(o.t+' selber bauen')}

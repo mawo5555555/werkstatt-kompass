@@ -61,6 +61,7 @@ section{display:none}section.on{display:block}
 .toast.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 
+.pstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 10px;-webkit-overflow-scrolling:touch}.pstrip a{flex:0 0 132px;scroll-snap-align:start;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none;animation:in .5s both}.pstrip img{width:100%;height:170px;object-fit:cover;display:block}.pstrip span{display:block;font-size:11px;padding:5px 7px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptag{font-size:10px;color:var(--acc,#f08a24)}
 .mas{columns:2 160px;column-gap:10px}.pin{break-inside:avoid;margin:0 0 10px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer;animation:in .5s both;transition:transform .2s}.pin:active{transform:scale(.97)}
 .pin .art{position:relative}.pin .art svg{display:block;width:100%;height:auto}.pin .art img{display:block;width:100%}
 .pin .t{padding:9px 11px 11px}.pin .t b{display:block;font-size:15px;line-height:1.25}.pin .meta{font-size:12px;color:var(--mut);margin-top:4px}
@@ -79,7 +80,7 @@ section{display:none}section.on{display:block}
 <header>
  <div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#f08a24" stroke-width="3"/><path d="M20 6l4 14-4 14-4-14z" fill="#d9a441"/><circle cx="20" cy="20" r="3" fill="#1b1d20"/></svg>
  <h1>Werkstatt-Kompass<small>PLANEN · FINDEN · BAUEN</small></h1></div>
- <span class="ver" id="ver" title="Logbuch öffnen">v0.5.0</span>
+ <span class="ver" id="ver" title="Logbuch öffnen">v0.6.0</span>
  <div class="gruss" id="gruss"></div>
 </header>
 <main>
@@ -90,7 +91,7 @@ section{display:none}section.on{display:block}
  <div class="sub" id="fKat"></div>
  <div id="meineThemen" style="margin-top:8px;font-size:13px"></div>
  <div class="card" style="margin-top:12px;background:linear-gradient(135deg,#3a2612,#22252a)"><b>🔎 Fund gemacht – was baue ich daraus?</b><div class="mut">Tippe, was du günstig bekommen hast oder rumliegt.</div><div class="chips" id="funde"></div></div>
- <h2 id="feedTitel">Für dich</h2><div class="mas" id="feed"></div>
+ <div id="pinStrip"></div><h2 id="feedTitel">Für dich</h2><div class="mas" id="feed"></div>
 </section>
 <!-- PINNWAND -->
 <section id="s-pins">
@@ -138,9 +139,9 @@ section{display:none}section.on{display:block}
   <div class="row"><select id="pTyp"></select><input id="pBudget" type="number" inputmode="decimal" placeholder="Budget €"></div>
   <button onclick="projAdd()">Projekt anlegen</button></div>
  <div id="projList"></div>
- <h2>Ideenkiste</h2>
+ <div style="display:none"><h2>Ideenkiste</h2>
  <div class="card"><div class="row"><input id="iTxt" placeholder="Idee (Diktat über Tastatur-Mikrofon)"><button style="flex:0" onclick="ideeAdd()">+</button></div>
-  <div class="chips" id="inspo"></div><div id="ideenList" style="margin-top:8px"></div></div>
+  <div class="chips" id="inspo"></div><div id="ideenList" style="margin-top:8px"></div></div></div>
 </section>
 
 <!-- PLANER -->
@@ -160,22 +161,23 @@ section{display:none}section.on{display:block}
  <div class="card bp"><div class="row"><input id="kL" type="number" placeholder="Länge m"><input id="kB" type="number" placeholder="Breite m"><input id="kT" type="number" placeholder="max. Tiefe m"></div>
   <div class="row"><input id="kR" type="number" value="0.5" placeholder="Rand je Seite m"><span class="mut">Rand je Seite</span></div>
   <button onclick="calcTeich()">Berechnen</button><div id="kOut"></div></div>
- <h2>Holzvolumen</h2>
+ <div style="display:none"><h2>Holzvolumen</h2>
  <div class="card bp"><div class="row"><input id="hL" type="number" placeholder="L cm"><input id="hB" type="number" placeholder="B cm"><input id="hS" type="number" placeholder="S cm"><input id="hN" type="number" value="1" placeholder="Stk"></div>
   <div class="row"><input id="hP" type="number" placeholder="€ pro m³ (eigener Preis)"><button onclick="calcHolz()">Rechnen</button></div><div id="hOut"></div></div>
+ </div>
  <p class="mut">Faustwerte aus RECHERCHE.md (sanier.de, Herstellerdatenblätter). Herstellerangaben der Diele haben Vorrang.</p>
 </section>
 
 <!-- JAGD -->
 <section id="s-jagd">
- <h2>Kleinanzeigen-Jäger</h2>
+ <h2>Material bei Kleinanzeigen</h2>
  <div class="card"><input id="rQ" placeholder="Was suchst du? z. B. Lärche Bohlen">
   <div class="row"><input id="rMin" type="number" placeholder="min €"><input id="rMax" type="number" placeholder="max €"></div>
   <div class="row"><input id="rPlz" inputmode="numeric" placeholder="PLZ (optional)" ><select id="rKm"><option value="">Umkreis</option><option>10</option><option>20</option><option>50</option><option>100</option></select></div>
   <button onclick="radarAdd()">Suchprofil speichern</button>
   <div class="chips" id="radarVorschlag"></div></div>
  <div class="card" id="radarList"></div>
- <div class="card"><b>Push bei neuen Anzeigen</b><div class="mut">Suchprofile exportieren und als <code>profile.json</code> in den Ordner <code>radar-dienst</code> legen – der Dienst prüft alle 15 Min. und meldet Neues per ntfy-App aufs Handy.</div>
+ <div style="display:none"><div class="card"><b>Push bei neuen Anzeigen</b><div class="mut">Suchprofile exportieren und als <code>profile.json</code> in den Ordner <code>radar-dienst</code> legen – der Dienst prüft alle 15 Min. und meldet Neues per ntfy-App aufs Handy.</div>
   <button class="g" style="margin-top:8px" onclick="radarExport()">Für Radar-Dienst exportieren</button></div>
  <h2>Fairpreis-Ampel</h2>
  <div class="card"><div class="row"><input id="fNeu" type="number" placeholder="Neupreis €"><input id="fAng" type="number" placeholder="Angebot €"></div>
@@ -184,7 +186,7 @@ section{display:none}section.on{display:block}
  <h2>Vor Ort prüfen</h2>
  <div class="card"><select id="pruefSel" onchange="pruefR()"></select><div id="pruefList"></div></div>
  <h2>Betrugs-Check</h2>
- <div class="card" id="betrug"></div>
+ <div class="card" id="betrug"></div></div>
 </section>
 
 <!-- LAGER -->
@@ -221,7 +223,7 @@ section{display:none}section.on{display:block}
 <nav id="nav"></nav><div class="toast" id="toast"></div>
 
 <script>
-const VER='0.5.0';
+const VER='0.6.0';
 const S=(k,d)=>JSON.parse(localStorage.getItem('wk_'+k)||JSON.stringify(d??[])), W=(k,v)=>localStorage.setItem('wk_'+k,JSON.stringify(v));
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=id=>parseFloat(String($(id).value).replace(',','.'))||0, eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
@@ -234,9 +236,9 @@ function exportData(){const d={};for(const k of Object.keys(localStorage))if(k.s
 const hr=new Date().getHours();$('gruss').textContent=(hr<10?'Moin! Kaffee steht, Säge wartet.':hr<17?'Mahlzeit – was wird heute gebaut?':'Feierabend-Projekt? Licht an in der Werkstatt.');
 
 /* Navigation */
-const tabs=[['ent','Entdecken','<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],['pins','Pinnwand','<path d="M9 3h6l-1 6 3 3H7l3-3zM12 12v9"/>'],['proj','Projekte','<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>'],['werk','Werkzeug','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>']];
+const tabs=[['ent','Entdecken','<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],['pins','Pinnwand','<path d="M9 3h6l-1 6 3 3H7l3-3zM12 12v9"/>'],['proj','Projekte','<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>'],['jagd','Material','<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>']];
 $('nav').innerHTML=tabs.map(([k,t,s],i)=>`<button data-k="${k}" class="${i?'':'on'}"><svg viewBox="0 0 24 24">${s}</svg>${t}</button>`).join('');
-function go(k){document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));(document.querySelector(`nav button[data-k=${k}]`)||document.querySelector('nav button[data-k=werk]')).classList.add('on');$('s-'+k).classList.add('on');scrollTo({top:0,behavior:'smooth'});if(k==='home')home()}
+function go(k){document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));(document.querySelector(`nav button[data-k=${k}]`)||document.querySelector('nav button[data-k=proj]')).classList.add('on');$('s-'+k).classList.add('on');scrollTo({top:0,behavior:'smooth'});if(k==='home')home()}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)};
 
 /* Daten */
@@ -256,7 +258,14 @@ function projCard(o,i,mini){const d=o.s.filter(s=>s.d).length,pc=Math.round(d/o.
  <div class="saw"><i style="width:${pc}%"></i></div><div class="mut" style="margin-top:6px">${pc} % · ${d}/${o.s.length} Schritte${o.b?` · ${eur(o.k)} von ${eur(o.b)}${o.k>o.b?' <b style="color:var(--bad)">über Budget</b>':''}`:''}</div>
  ${mini?'':o.s.map((s,j)=>`<label class="ck"><input type="checkbox" ${s.d?'checked':''} onchange="projS(${i},${j})"><span style="${s.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(s.x)}</span></label>`).join('')+
  `<div class="row"><input type="number" placeholder="Ausgabe +€" id="ka${i}"><button class="g" onclick="projK(${i})">Buchen</button></div>
- <div class="row"><button class="g" onclick="jagdFor('${o.t}')">Material suchen</button><button class="x" style="flex:0" onclick="projDel(${i})">Löschen</button></div>`}</div>`}
+ ${stueckR(o,i)}
+ <div class="row"><button class="g" onclick="go('plan')">Mengen berechnen</button><button class="x" style="flex:0" onclick="projDel(${i})">Löschen</button></div>`}</div>`}
+function stueckR(o,i){const l=o.st||[];return`<div style="margin:10px 0 4px"><b>🧾 Stückliste</b> <span class="mut">· ☐ = noch besorgen</span></div>${l.map((m,j)=>{const g=typeof hits==='function'?hits(m.x,'gratis').length:0,c=typeof hits==='function'?hits(m.x,'guenstig').length:0,plz=S('plz','');
+ return`<div class="item"><label class="ck" style="flex:1;margin:0"><input type="checkbox" ${m.d?'checked':''} onchange="stS(${i},${j})"><span style="${m.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(m.x)}</span></label>${m.d?'':`<span style="white-space:nowrap"><a href="${kaUrl({q:m.x,plz,km:plz?'50':'',max:'0'})}" target="_blank" rel="noopener"><button class="g" style="padding:6px 9px">🎁${g?' '+g:''}</button></a> <a href="${kaUrl({q:m.x,plz,km:plz?'50':'',max:S('maxpreis','')||''})}" target="_blank" rel="noopener"><button class="g" style="padding:6px 9px">💶${c?' '+c:''}</button></a></span>`}<button class="x" style="flex:0;padding:6px 9px" onclick="stDel(${i},${j})">✕</button></div>`}).join('')}
+ <div class="row"><input id="st${i}" placeholder="+ Material, z. B. Lärchendielen 4 m"><button class="g" style="flex:0" onclick="stAdd(${i})">+</button></div>`}
+function stAdd(i){const v=$('st'+i).value.trim();if(!v)return;const p=S('proj');(p[i].st=p[i].st||[]).push({x:v,d:0});W('proj',p);projR()}
+function stS(i,j){const p=S('proj');p[i].st[j].d=!p[i].st[j].d;W('proj',p);projR()}
+function stDel(i,j){const p=S('proj');p[i].st.splice(j,1);W('proj',p);projR()}
 function projR(){const p=S('proj');$('projList').innerHTML=p.length?p.map((o,i)=>projCard(o,i)).join(''):'<div class="card mut">Noch kein Projekt – jede Art bringt passende Arbeitsschritte mit.</div>'}
 function projS(i,j){const p=S('proj');p[i].s[j].d=!p[i].s[j].d;W('proj',p);if(p[i].s.every(s=>s.d)){toast('🎉 Projekt fertig – Foto machen!');log('Fertig: '+p[i].nm)}projR()}
 function projK(i){const v=n('ka'+i);if(!v)return;const p=S('proj');p[i].k+=v;W('proj',p);log('Ausgabe '+v+' € '+p[i].nm);projR()}
@@ -284,7 +293,10 @@ const VORSCHL=['Lärche Bohlen','Douglasie','Gebrauchter Zaun','Doppelstabmatten
 $('radarVorschlag').innerHTML=VORSCHL.map(t=>`<span class="chip" onclick="$('rQ').value='${t}'">${t}</span>`).join('');
 /* getestet 05.12.2026: Suchformular-URL leitet korrekt auf PLZ+Umkreis+Preis+neueste um */
 function kaUrl(o){const p=new URLSearchParams({keywords:o.q.trim(),sortingField:'SORTING_DATE'});if(o.plz)p.set('locationStr',o.plz);if(o.plz&&o.km)p.set('radius',o.km);if(o.min)p.set('minPrice',o.min);if(o.max)p.set('maxPrice',o.max);
+ const lid=(window.KA_LID||{})[o.plz];if(lid){const kw=encodeURIComponent(o.q.trim().toLowerCase().replace(/\s+/g,'-'));const pr=(o.min||o.max)?'/preis:'+(o.min||'')+':'+(o.max===undefined?'':o.max):'';
+  return 'https://www.kleinanzeigen.de/s-'+o.plz+'/sortierung:neuste'+pr+'/'+kw+'/k0l'+lid+(o.km?'r'+o.km:'')}
  return 'https://www.kleinanzeigen.de/s-suchanfrage.html?'+p}
+window.KA_LID={'16775':'21049'};
 function radarAdd(){const q=$('rQ').value.trim();if(!q)return toast('Suchbegriff fehlt');const l=S('radar');l.unshift({q,min:$('rMin').value,max:$('rMax').value,plz:$('rPlz').value.trim(),km:$('rKm').value});W('radar',l);log('Suchprofil: '+q);$('rQ').value='';toast('Suchprofil gespeichert');radarR()}
 function jagdFor(t){const m={Terrasse:'Terrassendielen',Teich:'Teichfolie',Gewächshaus:'Gewächshaus',Zaun:'Gebrauchter Zaun',Möbel:'Eichenbohlen',Werkstatt:'Werkbank',Garten:'Hochbeet'};go('jagd');$('rQ').value=m[t]||t;$('rQ').focus()}
 function radarR(){const l=S('radar');$('radarList').innerHTML='<b>Meine Suchprofile</b> <span class="mut">· öffnet neueste Anzeigen zuerst</span>'+(l.length?l.map((o,i)=>`<div class="item"><span><b>${esc(o.q)}</b><br><span class="mut">${o.min||o.max?(o.min||0)+'–'+(o.max||'∞')+' €':'jeder Preis'}${o.plz?' · '+esc(o.plz)+(o.km?' +'+o.km+' km':''):''}</span></span><span style="white-space:nowrap"><a href="${kaUrl(o)}" target="_blank" rel="noopener"><button>Öffnen</button></a><button class="x" onclick="radarDel(${i})">✕</button></span></div>`).join(''):'<div class="mut" style="margin-top:6px">Noch keins – nimm einen Vorschlag oben.</div>')+'<div class="mut" style="margin-top:8px">Tipp: Die Suche zusätzlich in der Kleinanzeigen-App als „Suchauftrag“ speichern, dann kommt dort eine Push-Meldung.</div>'}
@@ -321,4 +333,4 @@ async function wetter(){const show=(lat,lon,ort)=>fetch(`https://api.open-meteo.
  const def=()=>show(52.4,13.06,'(Standort: Brandenburg, ungefähr)');if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>show(p.coords.latitude.toFixed(2),p.coords.longitude.toFixed(2),'(dein Standort)'),def,{timeout:4000});else def()}
 
 projR();ideenR();radarR();pruefR();lagerR();maschR();home();wetter();log("Start v"+VER);if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>log("SW: "+e));
-</script><script src="ideen.js"></script></body></html>
+</script><script src="fotos.js"></script><script src="ideen.js"></script></body></html>
