@@ -77,17 +77,65 @@ section{display:none}section.on{display:block}
 .sub{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0;padding-bottom:4px}.sub .chip{white-space:nowrap}
 .search{position:relative}.search input{padding-left:40px;font-size:17px;border-radius:14px}.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;stroke:var(--mut);fill:none;stroke-width:2}
 .boards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.board{border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer}.board .m{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;height:110px;gap:2px}.board .m>*{overflow:hidden;background:#111}.board .m>*:first-child{grid-row:span 2}.board .m svg,.board .m img{width:100%;height:100%;object-fit:cover;display:block}.board .t{padding:8px 10px;font-weight:700}
+/* v0.7.0: Glas, gleitende Leiste, Werkbank, Projekte */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border-color:rgba(255,255,255,.13);border-radius:18px}
+.card.bp{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/20px 20px,var(--bp);border-color:#3a6a9c}
+.still .card,.still.on{animation:none}
+section.on{animation:seite .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes seite{from{opacity:0;transform:translateY(10px) scale(.99)}}
+nav{z-index:10;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);border-radius:24px;background:rgba(24,26,30,.72);border-color:rgba(255,255,255,.1);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);width:max-content}
+nav button{position:relative;z-index:1;width:clamp(60px,18vw,78px);padding:8px 0;border-radius:18px;transition:color .25s,transform .12s}
+nav button:active{box-shadow:none;transform:scale(.93)}
+nav button.on{background:none}
+nav .pille{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:var(--acc);transition:transform .42s cubic-bezier(.3,1.35,.5,1),width .3s}
+.sheet{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast{z-index:30;max-width:92vw;width:max-content;text-align:center}
+.brand{padding-right:58px}.brand svg{flex:0 0 auto}h1{font-size:clamp(16px,5vw,24px);letter-spacing:0}h1 small{letter-spacing:2px}
+.ver:after{content:"";position:absolute;inset:-12px}
+.breit{width:100%;margin-top:4px}
+.row>input{min-width:0}
+.held{border-color:rgba(240,138,36,.45);background:radial-gradient(420px 200px at 0% 0%,rgba(240,138,36,.2),transparent 70%),rgba(255,255,255,.05)}
+.held .gross{display:block;font-size:20px;margin-top:6px}
+.heldkopf{display:flex;gap:14px;align-items:center}.heldkopf>div:last-child{min-width:0}.heldkopf .lbl{margin:0}.heldkopf b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.ring{position:relative;flex:0 0 74px;height:74px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:rgba(255,255,255,.1);stroke-width:3.4}
+.ring circle.v{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;grid-auto-flow:column;place-content:center;align-items:baseline;font-size:19px}.ring small{font-size:11px;color:var(--mut)}
+.naechst{margin:12px 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28)}.naechst b{display:block;font-size:16px}
+.kpis .card{cursor:pointer;transition:transform .15s}.kpis .card:active{transform:scale(.97)}
+.klein{cursor:pointer;padding:12px 14px}.zeile{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+#wxTipp{font-weight:700;margin-bottom:8px}.wx div{flex:1 0 56px;animation:in .45s both}
+#neuKnopf{width:100%;margin-top:14px}#neuKnopf span{display:inline-block;transition:transform .3s}#neuKnopf[aria-expanded=true] span{transform:rotate(45deg)}
+#neuKarte{display:none}#neuKarte.auf{display:block;animation:in .4s both}
+#vorl ol{margin:6px 0 10px;padding-left:22px;font-size:13px}#vorl li{animation:in .35s both}
+.proj{scroll-margin-top:12px}.proj.fertig{border-color:rgba(127,191,90,.35)}
+.proj .kopf{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;box-shadow:none;color:var(--txt);padding:0 0 8px;text-align:left;font:inherit}
+.proj .kopf .name{min-width:0}.proj .kopf b{display:block;font-size:17px;overflow-wrap:anywhere}.proj .kopf .art{font:600 11px system-ui;letter-spacing:1.5px;text-transform:uppercase;color:var(--honey)}
+.pfeil{font-size:22px;color:var(--mut);transition:transform .3s;line-height:1}.proj.auf .pfeil{transform:rotate(180deg)}
+.rumpf{display:grid;grid-template-rows:1fr}.rumpf>div{overflow:hidden;min-height:0;padding:0 2px}.rumpf.neu{animation:auf .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes auf{from{grid-template-rows:0fr;opacity:0}to{grid-template-rows:1fr;opacity:1}}
+.teil{font-weight:700;margin:18px 0 6px}
+.schritt{display:flex;align-items:center;gap:6px}.schritt label{flex:1;min-height:44px}
+.ck span{transition:color .25s;min-width:0;overflow-wrap:anywhere}.ck input{flex:0 0 22px;margin:0}.weg{text-decoration:line-through;color:var(--mut)}
+button.link{padding-left:0;font-size:13px}
+.proj .facts div{padding:8px 4px;min-width:0}.proj .facts span{font-size:11px}
+.betrag{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.saw.geld i{background:var(--ok);animation:none}.saw.geld.ueber i{background:var(--bad)}
+a.ka{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);text-decoration:none;font-size:14px}
+.spaene{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}.spaene i{position:absolute;top:-20px;width:7px;height:13px;border-radius:2px;animation:span 1.7s cubic-bezier(.3,.4,.6,1) both}
+@keyframes span{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.2}}
+.logzeile{font-size:12px;padding:6px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after,nav .pille,.ring circle.v{animation:none!important;transition:none!important}}
 </style></head><body>
 <header>
  <div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#f08a24" stroke-width="3"/><path d="M20 6l4 14-4 14-4-14z" fill="#d9a441"/><circle cx="20" cy="20" r="3" fill="#1b1d20"/></svg>
  <h1>Werkstatt-Kompass<small>PLANEN · FINDEN · BAUEN</small></h1></div>
- <span class="ver" id="ver" title="Logbuch öffnen">v0.6.1</span>
+ <span class="ver" id="ver" title="Logbuch öffnen">v0.7.0</span>
  <div class="gruss" id="gruss"></div>
 </header>
 <main>
 
 <!-- ENTDECKEN -->
-<section id="s-ent" class="on">
+<section id="s-ent">
  <div class="search" style="margin-top:14px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="q" placeholder="Was willst du bauen? z. B. Steg, Bank, Paletten" oninput="feed()"></div>
  <div class="sub" id="fKat"></div>
  <div id="meineThemen" style="margin-top:8px;font-size:13px"></div>
@@ -119,26 +167,27 @@ section{display:none}section.on{display:block}
 </section>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div id="sheetIn"></div></div>
 <!-- WERKBANK -->
-<section id="s-home">
+<section id="s-home" class="on">
  <h2>Heute an der Werkbank</h2>
- <div class="grid">
-  <div class="card"><div class="kpi" id="kAkt">0</div><div class="lbl">Aktive Projekte</div></div>
-  <div class="card"><div class="kpi ok" id="kGes">0 €</div><div class="lbl">Gespart durch Gebrauchtkauf</div></div>
-  <div class="card"><div class="kpi" id="kWart">0</div><div class="lbl">Wartung fällig</div></div>
-  <div class="card"><div class="kpi" id="kLag">0</div><div class="lbl">Teile im Restlager</div></div>
+ <div id="hero"></div>
+ <div class="grid kpis">
+  <div class="card" onclick="go('proj')"><div class="kpi" id="kAkt">0</div><div class="lbl">Aktive Projekte</div></div>
+  <div class="card" onclick="go('proj')"><div class="kpi ok" id="kGes">0 €</div><div class="lbl">Gespart durch Gebrauchtkauf</div></div>
  </div>
- <h2>Wetterfenster Außenarbeit</h2>
- <div class="card"><div id="wx" class="wx"><span class="mut">Lade Wetter…</span></div>
+ <h2>Wetterfenster draußen</h2>
+ <div class="card"><div id="wxTipp"></div><div id="wx" class="wx"><span class="mut">Lade Wetter…</span></div>
   <div class="mut" style="margin-top:8px">Grün = trocken, 8–28 °C, wenig Wind: gut für Ölen, Lasieren, Beton. <span id="wxOrt"></span></div></div>
- <h2>Laufende Projekte</h2><div id="homeProj"></div>
+ <div id="wartung"></div>
+ <div id="homeProj"></div>
 </section>
 
 <!-- PROJEKTE -->
 <section id="s-proj">
- <h2>Neues Projekt</h2>
- <div class="card"><input id="pName" placeholder="z. B. Teich-Steg aus Lärche">
-  <div class="row"><select id="pTyp"></select><input id="pBudget" type="number" inputmode="decimal" placeholder="Budget €"></div>
-  <button onclick="projAdd()">Projekt anlegen</button></div>
+ <button id="neuKnopf" onclick="neuAuf()" aria-expanded="false"><span>＋</span> Neues Projekt</button>
+ <div class="card" id="neuKarte"><input id="pName" placeholder="z. B. Teich-Steg aus Lärche">
+  <div class="row"><select id="pTyp" aria-label="Art des Projekts"></select><input id="pBudget" inputmode="decimal" placeholder="Budget €"></div>
+  <div id="vorl"></div>
+  <button class="breit" onclick="projAdd()">Projekt anlegen</button></div>
  <div id="projList"></div>
  <div style="display:none"><h2>Ideenkiste</h2>
  <div class="card"><div class="row"><input id="iTxt" placeholder="Idee (Diktat über Tastatur-Mikrofon)"><button style="flex:0" onclick="ideeAdd()">+</button></div>
@@ -224,22 +273,24 @@ section{display:none}section.on{display:block}
 <nav id="nav"></nav><div class="toast" id="toast"></div>
 
 <script>
-const VER='0.6.1';
+const VER='0.7.0';
 const S=(k,d)=>JSON.parse(localStorage.getItem('wk_'+k)||JSON.stringify(d??[])), W=(k,v)=>localStorage.setItem('wk_'+k,JSON.stringify(v));
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=id=>parseFloat(String($(id).value).replace(',','.'))||0, eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
 function log(m){const l=S('log');l.unshift(new Date().toLocaleString('de-DE')+' – '+m);W('log',l.slice(0,300))}
 window.onerror=(m,s,l)=>log('FEHLER: '+m+' (Z.'+l+')');
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
-function showLog(){alert('Logbuch v'+VER+'\n\n'+(S('log').slice(0,40).join('\n')||'leer'))}
+function showLog(){$('sheetIn').innerHTML=`<div class="in"><div class="hero">Logbuch v${VER}</div><div class="row"><button class="g" onclick="exportData()">Daten sichern</button><button onclick="closeSheet()">Schließen</button></div>${S('log').slice(0,60).map(z=>`<div class="logzeile">${esc(z)}</div>`).join('')||'<div class="mut">leer</div>'}</div>`;$('sheet').classList.add('on')}
 $('ver').onclick=showLog;
 function exportData(){const d={};for(const k of Object.keys(localStorage))if(k.startsWith('wk_'))d[k]=localStorage.getItem(k);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='werkstatt-kompass-'+new Date().toISOString().slice(0,10)+'.json';a.click();log('Export')}
 const hr=new Date().getHours();$('gruss').textContent=(hr<10?'Moin! Kaffee steht, Säge wartet.':hr<17?'Mahlzeit – was wird heute gebaut?':'Feierabend-Projekt? Licht an in der Werkstatt.');
 
 /* Navigation */
-const tabs=[['ent','Entdecken','<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],['pins','Pinnwand','<path d="M9 3h6l-1 6 3 3H7l3-3zM12 12v9"/>'],['proj','Projekte','<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>'],['jagd','Material','<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>']];
-$('nav').innerHTML=tabs.map(([k,t,s],i)=>`<button data-k="${k}" class="${i?'':'on'}"><svg viewBox="0 0 24 24">${s}</svg>${t}</button>`).join('');
-function go(k){document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));(document.querySelector(`nav button[data-k=${k}]`)||document.querySelector('nav button[data-k=proj]')).classList.add('on');$('s-'+k).classList.add('on');scrollTo({top:0,behavior:'smooth'});if(k==='home')home()}
+const tabs=[['home','Werkbank','<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>'],['ent','Entdecken','<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],['pins','Pinnwand','<path d="M9 3h6l-1 6 3 3H7l3-3zM12 12v9"/>'],['proj','Projekte','<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>'],['jagd','Material','<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>']];
+$('nav').innerHTML='<i class="pille"></i>'+tabs.map(([k,t,s],i)=>`<button data-k="${k}" class="${i?'':'on'}"><svg viewBox="0 0 24 24">${s}</svg>${t}</button>`).join('');
+function pille(){const b=document.querySelector('nav button.on'),p=document.querySelector('nav .pille');if(b&&p){p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft}px)`}}
+addEventListener('resize',pille);
+function go(k){document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on','still'));(document.querySelector(`nav button[data-k=${k}]`)||document.querySelector('nav button[data-k=proj]')).classList.add('on');$('s-'+k).classList.add('on');pille();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(k==='home')home();if(k==='proj')projR(1)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)};
 
 /* Daten */
@@ -253,24 +304,6 @@ $('lArt').innerHTML=HOLZ.map(h=>`<option>${h[0]}</option>`).join('')+'<option>Fi
 $('holzTab').innerHTML='<tr><th>Holz</th><th>DC</th><th>Einsatz</th><th>Preis</th></tr>'+HOLZ.map(h=>`<tr><td><b>${h[0]}</b></td><td>${h[1]}</td><td class="mut">${h[2]}</td><td class="mut">${h[3]}</td></tr>`).join('');
 
 /* Projekte */
-function projAdd(){const nm=$('pName').value.trim();if(!nm)return toast('Name fehlt');const t=$('pTyp').value,p=S('proj');p.unshift({nm,t,b:n('pBudget'),k:0,s:VORL[t].map(x=>({x,d:0})),c:Date.now()});W('proj',p);log('Projekt: '+nm);$('pName').value='';$('pBudget').value='';toast('Projekt angelegt');projR()}
-function projCard(o,i,mini){const d=o.s.filter(s=>s.d).length,pc=Math.round(d/o.s.length*100);
- return`<div class="card"><div class="item" style="border:0;padding-top:0"><b style="font-size:17px">${esc(o.nm)}</b><span class="chip">${o.t}</span></div>
- <div class="saw"><i style="width:${pc}%"></i></div><div class="mut" style="margin-top:6px">${pc} % · ${d}/${o.s.length} Schritte${o.b?` · ${eur(o.k)} von ${eur(o.b)}${o.k>o.b?' <b style="color:var(--bad)">über Budget</b>':''}`:''}</div>
- ${mini?'':o.s.map((s,j)=>`<label class="ck"><input type="checkbox" ${s.d?'checked':''} onchange="projS(${i},${j})"><span style="${s.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(s.x)}</span></label>`).join('')+
- `<div class="row"><input type="number" placeholder="Ausgabe +€" id="ka${i}"><button class="g" onclick="projK(${i})">Buchen</button></div>
- ${stueckR(o,i)}
- <div class="row"><button class="g" onclick="go('plan')">Mengen berechnen</button><button class="x" style="flex:0" onclick="projDel(${i})">Löschen</button></div>`}</div>`}
-function stueckR(o,i){const l=o.st||[];return`<div style="margin:10px 0 4px"><b>🧾 Stückliste</b> <span class="mut">· ☐ = noch besorgen</span></div>${l.map((m,j)=>{const g=typeof hits==='function'?hits(m.x,'gratis').length:0,c=typeof hits==='function'?hits(m.x,'guenstig').length:0,plz=S('plz','');
- return`<div class="item"><label class="ck" style="flex:1;margin:0"><input type="checkbox" ${m.d?'checked':''} onchange="stS(${i},${j})"><span style="${m.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(m.x)}</span></label>${m.d?'':`<span style="white-space:nowrap"><a href="${kaUrl({q:m.x,plz,km:plz?'50':'',max:'0'})}" target="_blank" rel="noopener"><button class="g" style="padding:6px 9px">🎁${g?' '+g:''}</button></a> <a href="${kaUrl({q:m.x,plz,km:plz?'50':'',max:S('maxpreis','')||''})}" target="_blank" rel="noopener"><button class="g" style="padding:6px 9px">💶${c?' '+c:''}</button></a></span>`}<button class="x" style="flex:0;padding:6px 9px" onclick="stDel(${i},${j})">✕</button></div>`}).join('')}
- <div class="row"><input id="st${i}" placeholder="+ Material, z. B. Lärchendielen 4 m"><button class="g" style="flex:0" onclick="stAdd(${i})">+</button></div>`}
-function stAdd(i){const v=$('st'+i).value.trim();if(!v)return;const p=S('proj');(p[i].st=p[i].st||[]).push({x:v,d:0});W('proj',p);projR()}
-function stS(i,j){const p=S('proj');p[i].st[j].d=!p[i].st[j].d;W('proj',p);projR()}
-function stDel(i,j){const p=S('proj');p[i].st.splice(j,1);W('proj',p);projR()}
-function projR(){const p=S('proj');$('projList').innerHTML=p.length?p.map((o,i)=>projCard(o,i)).join(''):'<div class="card mut">Noch kein Projekt – jede Art bringt passende Arbeitsschritte mit.</div>'}
-function projS(i,j){const p=S('proj');p[i].s[j].d=!p[i].s[j].d;W('proj',p);if(p[i].s.every(s=>s.d)){toast('🎉 Projekt fertig – Foto machen!');log('Fertig: '+p[i].nm)}projR()}
-function projK(i){const v=n('ka'+i);if(!v)return;const p=S('proj');p[i].k+=v;W('proj',p);log('Ausgabe '+v+' € '+p[i].nm);projR()}
-function projDel(i){const p=S('proj');if(!confirm('„'+p[i].nm+'“ löschen?'))return;log('Gelöscht: '+p[i].nm);p.splice(i,1);W('proj',p);projR()}
 $('inspo').innerHTML=INSPO.map(t=>`<span class="chip" onclick="ideeAdd('${t}')">+ ${t}</span>`).join('');
 function ideeAdd(t){t=t||$('iTxt').value.trim();if(!t)return;const l=S('ideen');l.unshift({t,d:new Date().toLocaleDateString('de-DE')});W('ideen',l);$('iTxt').value='';log('Idee: '+t);toast('Idee gemerkt');ideenR()}
 function ideenR(){const l=S('ideen');$('ideenList').innerHTML=l.map((o,i)=>`<div class="item"><span>💡 ${esc(o.t)} <span class="mut">${o.d}</span></span><span style="white-space:nowrap"><button class="g" onclick="ideeProj(${i})">→ Projekt</button><button class="x" onclick="ideeDel(${i})">✕</button></span></div>`).join('')}
@@ -326,12 +359,4 @@ function maschDel(i){const l=S('masch');l.splice(i,1);W('masch',l);maschR()}
 /* Wissen */
 function feuchte(){const f=n('feu');if(!f)return;const [c,t]=f<10?['var(--honey)','sehr trocken – Innenmöbel ok; außen quillt es noch, Fugen etwas enger']:f<=18?['var(--ok)','ideal für Außenverlegung (16–18 %)']:f<=20?['var(--honey)','grenzwertig – Fugen großzügig, gut belüften']:['var(--bad)','zu nass (>20 %) – Fäulnisgefahr, erst trocknen lassen'];out('feuOut',`<div style="font-weight:700"><span class="amp" style="color:${c};background:${c}"></span>${t}</div>`)}
 
-/* Werkbank */
-function count(el,to,fmt){const t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:900;(function f(t){const k=d?Math.min(1,(t-t0)/d):1;el.textContent=fmt(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
-function home(){const p=S('proj'),akt=p.filter(o=>!o.s.every(s=>s.d));count($('kAkt'),akt.length,Math.round);count($('kGes'),S('gespart',0),eur);count($('kWart'),S('masch').filter(o=>rest(o)<0).length,Math.round);count($('kLag'),S('lager').reduce((a,o)=>a+o.N,0),Math.round);
- $('homeProj').innerHTML=akt.length?akt.slice(0,3).map(o=>projCard(o,p.indexOf(o),1)).join(''):'<div class="card mut">Kein laufendes Projekt. <button class="g" onclick="go(\'proj\')">Projekt starten</button></div>'}
-async function wetter(){const show=(lat,lon,ort)=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max&timezone=Europe%2FBerlin&forecast_days=7`).then(r=>r.json()).then(j=>{const D=j.daily;$('wx').innerHTML=D.time.map((t,i)=>{const T=D.temperature_2m_max[i],R=D.precipitation_sum[i],Wd=D.wind_speed_10m_max[i],g=R<0.5&&T>=8&&T<=28&&Wd<30;return`<div class="${g?'good':''}"><span class="mut">${new Date(t).toLocaleDateString('de-DE',{weekday:'short'})}</span><b>${Math.round(T)}°</b><span class="mut">${R.toFixed(0)} mm</span></div>`}).join('');$('wxOrt').textContent=ort}).catch(()=>{$('wx').innerHTML='<span class="mut">Wetter nicht erreichbar (offline?)</span>'});
- const def=()=>show(52.4,13.06,'(Standort: Brandenburg, ungefähr)');if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>show(p.coords.latitude.toFixed(2),p.coords.longitude.toFixed(2),'(dein Standort)'),def,{timeout:4000});else def()}
-
-projR();ideenR();radarR();pruefR();lagerR();maschR();home();wetter();log("Start v"+VER);if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>log("SW: "+e));
-</script><script src="fotos.js"></script><script src="ideen.js"></script></body></html>
+</script><script src="werkbank.js"></script><script src="fotos.js"></script><script src="ideen.js"></script></body></html>

@@ -40,3 +40,6 @@ Tabs: Entdecken, Pinnwand, Projekte, Material. Werkzeug/Lager/Wissen/Fairpreis a
 Pinterest: 50 öffentliche Pinnwände (radar-dienst/pinnwaende.json) per RSS → pins.json, 3x täglich mit Material-Radar.
 Fotos: 23 Ideen mit Wikimedia-Commons-Foto (fotos.js, Urheber/Lizenz in der Idee). App-Links mit Orts-ID (lid aus treffer.json), damit die Kleinanzeigen-App den Suchbegriff übernimmt.
 Offen: Android-Test (Suchbegriff in Kleinanzeigen-App), Fotos für 5 Ideen, ntfy.
+
+## v0.7.0 (11.12.2026) – Module 1 (Werkbank-Start) und 2 (Projekte) umgesetzt
+Tabs: Werkbank, Entdecken, Pinnwand, Projekte, Material. Lager/Werkzeug/Wissen bleiben ausgeblendet (v0.6-Entscheidung); Wartung erscheint auf der Werkbank nur bei vorhandenen Einträgen.
