@@ -136,7 +136,8 @@ feed();boardsR();intR();
 var PINS=null;fetch('radar-dienst/pins.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{PINS=j;pinStrip()}).catch(()=>{});
 function pinsFor(kat,n){if(!PINS)return[];const I=INT();let l=[];Object.entries(PINS.themen).forEach(([th,v])=>{if(!kat||v.kat===kat)v.pins.forEach(p=>l.push({...p,th,kat:v.kat,sc:(I[v.kat]||0)+(I[th]||0)}))});
  l.sort((a,b)=>kat?b.d-a.d:(b.sc-a.sc)||(b.d-a.d));return l.slice(0,n||14)}
-function pinA(p){return`<a href="${p.link}" target="_blank" rel="noopener" onclick="lerne({k:'${p.kat}',f:['${p.th}']},1);log('Pinterest: ${p.th}')"><img src="${p.img}" alt="" loading="lazy" onerror="this.parentNode.remove()"><span><span class="ptag">${esc(p.th)}</span> ${esc(p.t)}</span></a>`}
+const web=u=>/^https:\/\//i.test(u||'')?esc(u):'',js=t=>esc(String(t??'').replace(/[\\'\r\n]/g,''));
+function pinA(p){if(!web(p.link)||!web(p.img))return'';return`<a href="${web(p.link)}" target="_blank" rel="noopener" onclick="lerne({k:'${js(p.kat)}',f:['${js(p.th)}']},1);log('Pinterest: ${js(p.th)}')"><img src="${web(p.img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><span><span class="ptag">${esc(p.th)}</span> ${esc(p.t)}</span></a>`}
 function pinStrip(){const el=$('pinStrip');if(!el)return;const k=(typeof fK!=='undefined'&&fK!=='Alle'&&fK!=='🎁 Gratis-Material')?fK:null;const l=pinsFor(k);
- el.innerHTML=l.length?`<h2>📌 Frisch von Pinterest <span class="mut" style="font-size:12px;font-weight:400">· ${PINS.stand}</span></h2><div class="pstrip">${l.map(pinA).join('')}</div>`:''}
+ el.innerHTML=l.length?`<h2>📌 Frisch von Pinterest <span class="mut" style="font-size:12px;font-weight:400">· ${esc(PINS.stand)}</span></h2><div class="pstrip">${l.map(pinA).join('')}</div>`:''}
 function pinSearch(o){return'https://www.pinterest.de/search/pins/?q='+encodeURIComponent(o.t+' selber bauen')}
