@@ -131,7 +131,7 @@ a.ka{display:inline-flex;align-items:center;justify-content:center;min-width:44p
 <header>
  <div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#f08a24" stroke-width="3"/><path d="M20 6l4 14-4 14-4-14z" fill="#d9a441"/><circle cx="20" cy="20" r="3" fill="#1b1d20"/></svg>
  <h1>Werkstatt-Kompass<small>PLANEN · FINDEN · BAUEN</small></h1></div>
- <span class="ver" id="ver" title="Logbuch öffnen">v0.7.3</span>
+ <span class="ver" id="ver" title="Logbuch öffnen">v0.7.4</span>
  <div class="gruss" id="gruss"></div>
 </header>
 <main>
@@ -268,23 +268,32 @@ a.ka{display:inline-flex;align-items:center;justify-content:center;min-width:44p
   <details><summary>Teich</summary><div class="mut">Ungeklärt (unbestätigt). Größere Teiche/Erdaushub → Bauamt bzw. Untere Wasserbehörde fragen.</div></details>
   <div class="mut" style="margin-top:6px">Keine Rechtsberatung. Im Zweifel formlose Anfrage ans Bauamt.</div></div>
  <h2>Mein Ort</h2><div class="card"><div class="row"><input id="myPlz" inputmode="numeric" placeholder="Deine PLZ für Kleinanzeigen"><button style="flex:0" onclick="W('plz',$('myPlz').value.trim());toast('PLZ gespeichert')">OK</button></div></div>
- <h2>Logbuch</h2><div class="card"><button class="g" onclick="showLog()">Logbuch anzeigen</button> <button class="g" onclick="exportData()">Daten sichern</button></div>
+ <h2>Logbuch</h2><div class="card"><button class="g" onclick="showLog()">Logbuch anzeigen</button> <button class="g" onclick="exportData()">Daten sichern</button> <label class="g" style="display:inline-block;padding:10px 14px;border-radius:12px;cursor:pointer">Sicherung einspielen<input type="file" accept="application/json,.json" style="display:none" onchange="importData(this)"></label></div>
 </section>
 
 </main>
 <nav id="nav"></nav><div class="toast" id="toast"></div>
 
 <script>
-const VER='0.7.3';
-const S=(k,d)=>JSON.parse(localStorage.getItem('wk_'+k)||JSON.stringify(d??[])), W=(k,v)=>localStorage.setItem('wk_'+k,JSON.stringify(v));
+const VER='0.7.4';
+const S=(k,d)=>{const f=d??[],r=localStorage.getItem('wk_'+k);if(r===null||r==='')return f;try{return JSON.parse(r)}catch(e){try{localStorage.setItem('wk_defekt_'+k,r)}catch(_){}return f}};
+let speicherWarn=0;
+const W=(k,v)=>{try{localStorage.setItem('wk_'+k,JSON.stringify(v));return true}catch(e){if(Date.now()-speicherWarn>4000){speicherWarn=Date.now();try{toast('⚠ Speicher voll – nicht gespeichert! Unten im Logbuch „Daten sichern“, dann Fotos entfernen.')}catch(_){}}return false}};
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=id=>parseFloat(String($(id).value).replace(',','.'))||0, eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
 function log(m){const l=S('log');l.unshift(new Date().toLocaleString('de-DE')+' – '+m);W('log',l.slice(0,300))}
 window.onerror=(m,s,l)=>log('FEHLER: '+m+' (Z.'+l+')');
-if(S('ver','')!==VER){log('Update auf v'+VER+': Sicherheit – Pinterest-Links und -Bilder werden geprüft');W('ver',VER)}
+if(S('ver','')!==VER){log('Update auf v'+VER+': Sicherung einspielen, Speicher-Warnung, Löschen mit Rückfrage');W('ver',VER)}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
-function showLog(){$('sheetIn').innerHTML=`<div class="in"><div class="hero">Logbuch v${VER}</div><div class="row"><button class="g" onclick="exportData()">Daten sichern</button><button onclick="closeSheet()">Schließen</button></div>${S('log').slice(0,60).map(z=>`<div class="logzeile">${esc(z)}</div>`).join('')||'<div class="mut">leer</div>'}</div>`;$('sheet').classList.add('on')}
+function showLog(){$('sheetIn').innerHTML=`<div class="in"><div class="hero">Logbuch v${VER}</div><div class="row"><button class="g" onclick="exportData()">Daten sichern</button><label class="g" style="display:inline-block;padding:10px 14px;border-radius:12px;cursor:pointer">Sicherung einspielen<input type="file" accept="application/json,.json" style="display:none" onchange="importData(this)"></label><button onclick="closeSheet()">Schließen</button></div>${S('log').slice(0,60).map(z=>`<div class="logzeile">${esc(z)}</div>`).join('')||'<div class="mut">leer</div>'}</div>`;$('sheet').classList.add('on')}
 $('ver').onclick=showLog;
+function importData(inp){const f=inp.files[0];inp.value='';if(!f)return;const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){return toast('Datei nicht lesbar')}
+ const ks=Object.keys(d||{}).filter(k=>k.startsWith('wk_')&&typeof d[k]==='string'&&!k.startsWith('wk_defekt_'));if(!ks.length)return toast('Keine Werkstatt-Kompass-Daten in der Datei');
+ if(!confirm('Sicherung mit '+ks.length+' Datenbereichen einspielen? Der jetzige Stand wird vorher als Datei gesichert und danach ersetzt.'))return;
+ exportData();const alt={};for(const k of Object.keys(localStorage))if(k.startsWith('wk_')&&k!=='wk_vorher')alt[k]=localStorage.getItem(k);
+ let ok=true;try{for(const k of ks)localStorage.setItem(k,d[k])}catch(e){ok=false}
+ if(!ok){for(const k of Object.keys(alt))try{localStorage.setItem(k,alt[k])}catch(_){}return toast('Einspielen fehlgeschlagen (Speicher voll) – alter Stand zurück')}
+ log('Import: '+ks.length+' Bereiche');toast('✔ Eingespielt – lädt neu');setTimeout(()=>location.reload(),900)};r.readAsText(f)}
 function exportData(){const d={};for(const k of Object.keys(localStorage))if(k.startsWith('wk_'))d[k]=localStorage.getItem(k);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='werkstatt-kompass-'+new Date().toISOString().slice(0,10)+'.json';a.click();log('Export')}
 const hr=new Date().getHours();$('gruss').textContent=(hr<10?'Moin! Kaffee steht, Säge wartet.':hr<17?'Mahlzeit – was wird heute gebaut?':'Feierabend-Projekt? Licht an in der Werkstatt.');
 
@@ -311,7 +320,7 @@ $('inspo').innerHTML=INSPO.map(t=>`<span class="chip" onclick="ideeAdd('${t}')">
 function ideeAdd(t){t=t||$('iTxt').value.trim();if(!t)return;const l=S('ideen');l.unshift({t,d:new Date().toLocaleDateString('de-DE')});W('ideen',l);$('iTxt').value='';log('Idee: '+t);toast('Idee gemerkt');ideenR()}
 function ideenR(){const l=S('ideen');$('ideenList').innerHTML=l.map((o,i)=>`<div class="item"><span>💡 ${esc(o.t)} <span class="mut">${o.d}</span></span><span style="white-space:nowrap"><button class="g" onclick="ideeProj(${i})">→ Projekt</button><button class="x" onclick="ideeDel(${i})">✕</button></span></div>`).join('')}
 function ideeProj(i){$('pName').value=S('ideen')[i].t;$('pName').focus()}
-function ideeDel(i){const l=S('ideen');l.splice(i,1);W('ideen',l);ideenR()}
+function ideeDel(i){if(!confirm('Idee löschen?'))return;const l=S('ideen');l.splice(i,1);W('ideen',l);ideenR()}
 
 /* Planer */
 const out=(id,h)=>$(id).innerHTML=`<div style="margin-top:12px;animation:in .4s both">${h}</div>`;
@@ -338,7 +347,7 @@ function radarAdd(){const q=$('rQ').value.trim();if(!q)return toast('Suchbegriff
 function jagdFor(t){const m={Terrasse:'Terrassendielen',Teich:'Teichfolie',Gewächshaus:'Gewächshaus',Zaun:'Gebrauchter Zaun',Möbel:'Eichenbohlen',Werkstatt:'Werkbank',Garten:'Hochbeet'};go('jagd');$('rQ').value=m[t]||t;$('rQ').focus()}
 function radarR(){const l=S('radar');$('radarList').innerHTML='<b>Meine Suchprofile</b> <span class="mut">· öffnet neueste Anzeigen zuerst</span>'+(l.length?l.map((o,i)=>`<div class="item"><span><b>${esc(o.q)}</b><br><span class="mut">${o.min||o.max?(o.min||0)+'–'+(o.max||'∞')+' €':'jeder Preis'}${o.plz?' · '+esc(o.plz)+(o.km?' +'+o.km+' km':''):''}</span></span><span style="white-space:nowrap"><a href="${kaUrl(o)}" target="_blank" rel="noopener"><button>Öffnen</button></a><button class="x" onclick="radarDel(${i})">✕</button></span></div>`).join(''):'<div class="mut" style="margin-top:6px">Noch keins – nimm einen Vorschlag oben.</div>')+'<div class="mut" style="margin-top:8px">Tipp: Die Suche zusätzlich in der Kleinanzeigen-App als „Suchauftrag“ speichern, dann kommt dort eine Push-Meldung.</div>'}
 function radarExport(){const l=S('radar');if(!l.length)return toast('Erst Suchprofil anlegen');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(l,null,1)],{type:'application/json'}));a.download='profile.json';a.click();log('Radar-Export '+l.length)}
-function radarDel(i){const l=S('radar');l.splice(i,1);W('radar',l);radarR()}
+function radarDel(i){if(!confirm('Suchauftrag löschen?'))return;const l=S('radar');l.splice(i,1);W('radar',l);radarR()}
 function fair(){const ne=n('fNeu'),an=n('fAng'),z=+$('fZu').value;if(!ne||!an)return toast('Beide Preise eingeben');const fairP=ne*z,r=an/fairP;
  const [c,t]=r<=0.85?['var(--ok)','Schnäppchen – zuschlagen (Zustand prüfen!)']:r<=1.1?['var(--honey)','fairer Preis – leicht verhandeln']:['var(--bad)','zu teuer – verhandeln oder weitersuchen'];
  out('fOut',`<div style="font-size:18px;font-weight:700"><span class="amp" style="color:${c};background:${c}"></span>${t}</div><div class="mut">Richtwert ≈ ${eur(fairP)} · Ersparnis zu neu ${eur(ne-an)} · Faustformel, unbestätigt</div>`);
@@ -352,12 +361,12 @@ $('betrug').innerHTML=['Nur Barzahlung bei Abholung – keine Vorkasse für Gro�
 function lagerAdd(){const L=n('lL');if(!L)return toast('Länge fehlt');const l=S('lager');l.push({a:$('lArt').value,L,B:n('lB'),St:n('lS'),N:n('lAnz')||1,F:n('lF'),o:$('lOrt').value});W('lager',l);log('Lager: '+$('lArt').value+' '+L+' cm');['lL','lB','lS','lF'].forEach(x=>$(x).value='');toast('Eingelagert');lagerR()}
 function lagerR(){const sl=n('sL'),ss=n('sS'),l=S('lager');const r=l.map((o,i)=>({...o,i})).filter(o=>(!sl||o.L>=sl)&&(!ss||o.St>=ss)).sort((a,b)=>a.L-b.L);
  $('lagerList').innerHTML=(sl||ss?`<div class="mut" style="margin:6px 0">${r.length} passende Teile (kürzeste zuerst = wenig Verschnitt)</div>`:'')+(r.map(o=>`<div class="item"><span><b>${o.N}× ${esc(o.a)}</b> ${o.L} cm${o.B?' · '+o.B+'×'+o.St+' mm':''}<br><span class="mut">${o.F?(o.F>20?'⚠️ ':'')+o.F+' % · ':''}${esc(o.o)}</span></span><button class="x" onclick="lagerDel(${o.i})">✕</button></div>`).join('')||'<div class="mut">Leer – Reste eintragen, bevor neu gekauft wird.</div>')}
-function lagerDel(i){const l=S('lager');if(l[i].N>1)l[i].N--;else l.splice(i,1);W('lager',l);lagerR()}
+function lagerDel(i){const l=S('lager');if(!confirm(l[i].N>1?'Ein Stück weniger?':'Teil aus dem Lager entfernen?'))return;if(l[i].N>1)l[i].N--;else l.splice(i,1);W('lager',l);lagerR()}
 function maschAdd(){const nm=$('mName').value.trim();if(!nm)return;const l=S('masch'),ne=n('mNeu'),gz=n('mGez');l.push({nm,t:n('mTage')||90,last:Date.now()});W('masch',l);if(ne&&gz&&ne>gz){W('gespart',S('gespart',0)+ne-gz);toast('+'+eur(ne-gz)+' gespart')}log('Maschine: '+nm);['mName','mTage','mNeu','mGez'].forEach(x=>$(x).value='');maschR()}
 const rest=o=>Math.round(o.t-(Date.now()-o.last)/864e5);
 function maschR(){const l=S('masch');$('maschList').innerHTML=l.map((o,i)=>{const r=rest(o),c=r<0?'var(--bad)':r<14?'var(--honey)':'var(--ok)';return`<div class="item"><span><span class="amp" style="color:${c};background:${c}"></span>${esc(o.nm)}<br><span class="mut">${r<0?'überfällig seit '+(-r)+' Tagen':'in '+r+' Tagen'}</span></span><span style="white-space:nowrap"><button class="g" onclick="maschDone(${i})">✓ Gewartet</button><button class="x" onclick="maschDel(${i})">✕</button></span></div>`}).join('')}
 function maschDone(i){const l=S('masch');l[i].last=Date.now();W('masch',l);log('Wartung: '+l[i].nm);toast('Wartung eingetragen');maschR()}
-function maschDel(i){const l=S('masch');l.splice(i,1);W('masch',l);maschR()}
+function maschDel(i){if(!confirm('Maschine entfernen?'))return;const l=S('masch');l.splice(i,1);W('masch',l);maschR()}
 
 /* Wissen */
 function feuchte(){const f=n('feu');if(!f)return;const [c,t]=f<10?['var(--honey)','sehr trocken – Innenmöbel ok; außen quillt es noch, Fugen etwas enger']:f<=18?['var(--ok)','ideal für Außenverlegung (16–18 %)']:f<=20?['var(--honey)','grenzwertig – Fugen großzügig, gut belüften']:['var(--bad)','zu nass (>20 %) – Fäulnisgefahr, erst trocknen lassen'];out('feuOut',`<div style="font-weight:700"><span class="amp" style="color:${c};background:${c}"></span>${t}</div>`)}
